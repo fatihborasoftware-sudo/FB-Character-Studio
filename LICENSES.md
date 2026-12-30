@@ -20,3 +20,5 @@ F008 original walk-engine.js, GPU deformation and QA code MIT. Official MakeHuma
 F009 adds no new upstream assets. The separate toe-chain aggregates and foot pivots are derived from the already-included official MakeHuman CC0 rig joint data and weights. The contact and deformation code is original MIT; existing third-party licenses and credits unchanged.
 
 F010 optional rest-space fitting variation is original MIT code; no added third-party assets. Existing CC0 and CC BY 4.0 attribution remains unchanged.
+
+F011 includes MakeHuman official face pose-unit data authored by Data Collection AB, Joel Palmius, Jonas Hauquier (2020), license CC0 in the source JSON and bundled assets license. Source: https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/poseunits (face-poseunits.json and face-poseunits.bvh); source SHA256 recorded in female/SOURCE-SHA256.txt. These are graphical pose assets only, not MakeHuman AGPL application code. Original parsing, weighted deformation, timing and verification code is MIT.

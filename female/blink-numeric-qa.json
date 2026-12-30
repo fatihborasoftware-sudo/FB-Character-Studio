@@ -1,0 +1,59 @@
+{
+  "sourceAssetsIdentical": true,
+  "vertexRows": 3722,
+  "movedLidVertices": 3296,
+  "maxDisplacementMeters": 0.009274027657927272,
+  "nonSkinRows": 0,
+  "eyes": [
+    {
+      "side": -1,
+      "center": [
+        -0.03012952886294566,
+        1.5680647850859504,
+        0.09803140070655171
+      ],
+      "openEyeVisibleSamples": 545,
+      "closedEyeVisibleSamples": 0,
+      "openCentralEyeSamples": 149,
+      "closedCentralEyeSamples": 0
+    },
+    {
+      "side": 1,
+      "center": [
+        0.030129528862945655,
+        1.5680647850859504,
+        0.09803140070655171
+      ],
+      "openEyeVisibleSamples": 545,
+      "closedEyeVisibleSamples": 0,
+      "openCentralEyeSamples": 149,
+      "closedCentralEyeSamples": 0
+    }
+  ],
+  "styles": {
+    "bun": {
+      "particles": 84000,
+      "affectedParticleRows": 467,
+      "movingParticleCount": 351,
+      "maxDisplacement": 0.008929076659991222
+    },
+    "bob": {
+      "particles": 84000,
+      "affectedParticleRows": 440,
+      "movingParticleCount": 345,
+      "maxDisplacement": 0.009166123771802344
+    },
+    "long": {
+      "particles": 84000,
+      "affectedParticleRows": 149,
+      "movingParticleCount": 110,
+      "maxDisplacement": 0.005888553727359546
+    },
+    "bangs": {
+      "particles": 84000,
+      "affectedParticleRows": 503,
+      "movingParticleCount": 391,
+      "maxDisplacement": 0.008208914179110413
+    }
+  }
+}
