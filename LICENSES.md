@@ -38,3 +38,7 @@ F018 original MIT gait timing/rotation and geometry clearance verifier; no new t
 F019 changes original animation code and documentation only (MIT); existing licensed geometry, textures and credits unchanged.
 
 F020 original hair-motion and shader code is MIT; no new external assets. Existing CC0 MakeHuman/Wolgade/MRT hair and 04saken CC BY 4.0 asset/texture credits preserved.
+
+F021 adds original MIT procedural strand geometry and shared shader code. No new third-party asset; F020 credits preserved.
+
+F021 final strand root mask is a derived boolean eligibility table generated from previously credited 04saken CC BY 4.0 alpha/UV assets; attribution retained. Crown/end curves are original MIT procedural code.

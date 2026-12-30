@@ -14,3 +14,5 @@ F018: Natural hip movement joins shared gait, same phase/positions across all fi
 F019 upper-body coordination: verify the same paused torso motion against the original gait, and preserve neutral layer round-trip and all lower-body transforms.
 
 F020: inspect the same paused phase across Construction/Graphite/Color/Realistic/Hologram and all four hairstyles; toggling Hair motion does not change gait phase or camera. Sampled hologram hair membership comes from source triangles, not inferred particle colors.
+
+F021: test generated line/particle parameter parity, same paused phase across styles/layers, second-tread regression, neutral reset, and no added external assets. The additional curves use actual shared head transforms and source hair deformation.
