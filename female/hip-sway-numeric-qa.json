@@ -1,0 +1,94 @@
+{
+  "priorAssetsIdentical": true,
+  "originalMatricesMaxError": 6.938893903907228e-18,
+  "stanceAnkleTargetMaxDifference": 0,
+  "pelvisX": {
+    "min": -0.021,
+    "max": 0.021,
+    "range": 0.042,
+    "peakVelocity": 0.08795816351010174,
+    "maxAcceleration": 0.36845176225958065
+  },
+  "pelvisYawDegrees": {
+    "min": -3.4,
+    "max": 3.4,
+    "range": 6.8,
+    "peakVelocity": 14.240845520683054,
+    "maxAcceleration": 59.6540948420099
+  },
+  "pelvisRollDegrees": {
+    "min": -2.1,
+    "max": 2.1,
+    "range": 4.2,
+    "peakVelocity": 8.795816351010174,
+    "maxAcceleration": 36.845176225952514
+  },
+  "rootY": {
+    "min": -0.021183448293527765,
+    "max": -0.014184983509203846,
+    "range": 0.006998464784323919,
+    "peakVelocity": 0.029312957610440338,
+    "maxAcceleration": 0.2455537065204627
+  },
+  "maxReachError": 0,
+  "minKneeForward": 0.03691227774605627,
+  "stance": [
+    {
+      "phase": 0.25,
+      "pelvisX": 0.021,
+      "stance": "L",
+      "hipL": [
+        0.12113972859817451,
+        0.8502830899928112,
+        -0.008040113680190638
+      ],
+      "hipR": [
+        -0.07828411579361615,
+        0.8429705495821432,
+        -0.008040113680190638
+      ]
+    },
+    {
+      "phase": 0.75,
+      "pelvisX": -0.021,
+      "stance": "R",
+      "hipL": [
+        0.07828411579361615,
+        0.8429705495821432,
+        -0.00804011368019064
+      ],
+      "hipR": [
+        -0.12113972859817451,
+        0.8502830899928112,
+        -0.008040113680190638
+      ]
+    }
+  ],
+  "hipHeightDifference": [
+    0.007312540410667978,
+    -0.007312540410667978
+  ],
+  "handThighSampleCountPerPose": 2724,
+  "handThigh25PhaseRay": {
+    "oldRelaxed": {
+      "count": 36547,
+      "negative": 1942,
+      "min": -0.02811762334950252
+    },
+    "newRelaxed": {
+      "count": 36952,
+      "negative": 0,
+      "min": 0.009876397626443822
+    },
+    "oldOriginal": {
+      "count": 35667,
+      "negative": 2338,
+      "min": -0.03699733273161118
+    },
+    "newOriginal": {
+      "count": 36031,
+      "negative": 0,
+      "min": 0.0007132531519455643
+    }
+  }
+}

@@ -8,7 +8,7 @@ Download the repository ZIP, extract the complete folder (including LICENSE, LIC
 |---|---|---|
 | Khoa V10 full body | Real 360° geometry, sculpted proportions, red particle heart, Standard/Premium rendering, close-up | [HTML](khoa/10-Premium-Render-V10/index.html) |
 | Khoa V5 half body | Experimental weighted 16-bone idle, breathing, glances and skeletal overlay | [HTML](khoa/03A-Idle-V5/index.html) |
-| Female F017-public | Five shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk, real stair ascent and four hairstyles | [HTML](female/index.html) |
+| Female F018-public | Five shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip weight transfer, real stair ascent and four hairstyles | [HTML](female/index.html) |
 
 ## Development milestones
 Khoa: V1 turntable, V2 neutral skeleton, V3/V4 red cardiac study, V5 weighted half-body idle, V6–V9 procedural full-body studies, V10 rendering refinement. Full-body skinning/walking is not complete.
@@ -72,3 +72,6 @@ Movement → Stair climb opens the fixed Side view with two physical 15cm risers
 
 ## F017 five synchronized render layers
 Select Construction/Rig, Black & White (default), Color Study, Realistic Render Studio or Hologram. All share F016 stair world motion, F015 gait, F014 diaphragmatic breathing, F013 hand poses, hair, body fit and eyelids. [Open Realistic Render Studio](female/index.html?layer=realistic) or switch levels in the same panel while paused to compare. Realistic Studio uses authored procedural material and existing credited hair textures, no photo skin textures. [Read render layer workflow](docs/RENDER-LAYERS-WORKFLOW.md). Verified F017 release; publication is recorded in the repository commit history.
+
+## F018 natural hip weight transfer
+Default Walking now includes subtle alternating pelvic translation, small axial rotation and controlled stance-side hip lift with compensating torso and shoulder swing. Use Front or a three-quarter view (Advanced inspection +15° increments), Movement → Walking. Advanced → Hip movement compares Natural weight transfer versus Original gait at the same paused phase; resume if desired. Original gait mathematically preserved; stair mode unchanged. All five shared layers carry the same pose and motion. Verify from female/ with node verify-hip-sway.cjs <F017 female folder>, verify-walk.cjs and verify-stairs.cjs. A natural slow walking study, not motion capture or clinical biomechanical simulation.

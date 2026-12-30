@@ -33,25 +33,27 @@ function solve(a,b,c,H,A){
  const K=H.clone().addScaledVector(axis,along).addScaledVector(bend,height);
  return {knee:K,error:Math.abs(length-reach),bendForward:K.clone().sub(H.clone().addScaledVector(axis,along)).dot(bend)};
 }
-function pelvisY(p,data){
- let r=rootTables.get(data);if(!r){const bounds=[],lm=data.joints;
- for(let j=0;j<N;j++){const phase=j/N,sway=.0035*Math.sin(2*Math.PI*phase),limits=[];
-  for(const [side,q]of [['L',phase],['R',mod(phase+.5)]]){const h=v(lm[side+'hi']),k=v(lm[side+'kn']),a=v(lm[side+'an']),f=track(q,data.soles[side]),L=h.distanceTo(k)+k.distanceTo(a)-.0015,dx=a.x-h.x-sway,dz=a.z+f.z-h.z;limits.push(f.y+Math.sqrt(Math.max(.0001,L*L-dx*dx-dz*dz))-h.y);}
+function pelvisParameters(p,natural){const wave=2*Math.PI*p;return natural?{x:.021*Math.sin(wave),yaw:-3.4*Math.cos(wave),roll:2.1*Math.sin(wave)}:{x:.0035*Math.sin(wave),yaw:0,roll:0};}
+function pelvisMatrix(p,lm,y,natural){const r=pelvisParameters(p,natural),shift=translation(new T.Vector3(r.x,y,0));return natural?shift.multiply(pivot(v(lm.pelvis),[0,r.yaw*R,r.roll*R])):shift;}
+function pelvisY(p,data,natural){
+ let modes=rootTables.get(data);if(!modes){modes={};rootTables.set(data,modes);}const key=natural?"natural":"original";let r=modes[key];if(!r){const bounds=[],lm=data.joints;
+ for(let j=0;j<N;j++){const phase=j/N,sway=pelvisParameters(phase,natural).x,pelvis=pelvisMatrix(phase,lm,0,natural),limits=[];
+  for(const [side,q]of [['L',phase],['R',mod(phase+.5)]]){const h=v(lm[side+'hi']),k=v(lm[side+'kn']),a=v(lm[side+'an']),f=track(q,data.soles[side]),L=h.distanceTo(k)+k.distanceTo(a)-.0015,hip=natural?h.clone().applyMatrix4(pelvis):h,dx=natural?a.x-hip.x:a.x-h.x-sway,dz=a.z+f.z-hip.z;limits.push(f.y+Math.sqrt(Math.max(.0001,L*L-dx*dx-dz*dz))-hip.y);}
   bounds.push(Math.min(-.006,limits[0],limits[1])-.0012);
  }
  // Find a continuously differentiable, small-amplitude two-step trajectory
  // lying under the whole sampled leg reach envelope. No hard min in playback.
- const amplitude=.0035;let best={base:-Infinity,phase:0};for(let i=0;i<180;i++){const phase=i*Math.PI/90;let base=Infinity;for(let j=0;j<N;j++)base=Math.min(base,bounds[j]-amplitude*Math.cos(4*Math.PI*j/N+phase));if(base>best.base)best={base,phase};}r={base:best.base-.0008,phase:best.phase,amplitude};rootTables.set(data,r);}
+ const amplitude=.0035;let best={base:-Infinity,phase:0};for(let i=0;i<180;i++){const phase=i*Math.PI/90;let base=Infinity;for(let j=0;j<N;j++)base=Math.min(base,bounds[j]-amplitude*Math.cos(4*Math.PI*j/N+phase));if(base>best.base)best={base,phase};}r={base:best.base-.0008,phase:best.phase,amplitude};modes[key]=r;}
  return r.base+r.amplitude*Math.cos(4*Math.PI*p+r.phase);
 }
-function sample(time,data){
+function sample(time,data,natural=true){
  const p=mod(time/CYCLE),lm=data.joints,mat=Array.from({length:16},I),joints={},feet={};
   // Keep the stance leg nearly extended at midstance, lowering the pelvis only
  // as required by the actual target reach (instead of a constant crouch).
- const sway=.0035*Math.sin(2*Math.PI*p),rootY=pelvisY(p,data);
+ const pelvis=pelvisParameters(p,natural),sway=pelvis.x,rootY=pelvisY(p,data,natural);
  const shift=new T.Vector3(sway,rootY,0);
- mat[0].copy(translation(shift));
- mat[1].copy(mat[0]).multiply(pivot(v(lm.chest),[.32*R*Math.sin(4*Math.PI*p),1.35*R*Math.cos(2*Math.PI*p),.35*R*Math.sin(2*Math.PI*p)]));
+ mat[0].copy(pelvisMatrix(p,lm,rootY,natural));
+ mat[1].copy(mat[0]).multiply(pivot(v(lm.chest),[.32*R*Math.sin(4*Math.PI*p),(1.35*Math.cos(2*Math.PI*p)-1.15*pelvis.yaw)*R,(.35*Math.sin(2*Math.PI*p)-.85*pelvis.roll)*R]));
  mat[2].copy(mat[1]).multiply(pivot(v(lm.neck),[-.2*R,-.6*R*Math.cos(2*Math.PI*p),0]));
  mat[3].copy(mat[2]).multiply(pivot(v(lm.head),[0,-1.0*R*Math.cos(2*Math.PI*p),0]));
  for(const [side,i,phase] of [['L',4,p],['R',7,mod(p+.5)]]){
@@ -62,11 +64,11 @@ function sample(time,data){
  }
  for(const [side,i,phase] of [['L',10,p],['R',12,mod(p+.5)]]){
   const q=Math.cos(2*Math.PI*phase),swing=13.5*q*R,elbow=(-5-3.0*(1-q))*R;
-  mat[i].copy(mat[1]).multiply(pivot(v(lm[side+'sh']),[swing,0,0]));mat[i+1].copy(mat[i]).multiply(pivot(v(lm[side+'el']),[elbow,0,0]));
+  mat[i].copy(mat[1]).multiply(pivot(v(lm[side+'sh']),[swing,0,natural?(side==="L"?1:-1)*4.4*R:0]));mat[i+1].copy(mat[i]).multiply(pivot(v(lm[side+'el']),[elbow,0,0]));
   joints[side+'sh']=v(lm[side+'sh']).applyMatrix4(mat[i]);joints[side+'el']=v(lm[side+'el']).applyMatrix4(mat[i]);joints[side+'wr']=v(lm[side+'wr']).applyMatrix4(mat[i+1]);joints[side+'ha']=v(lm[side+'ha']).applyMatrix4(mat[i+1]);
  }
  for(const [k,i] of [['head',3],['neck',2],['chest',1],['waist',0],['pelvis',0]])joints[k]=v(lm[k]).applyMatrix4(mat[i]);
- return {mat,joints,feet,phase:p,beltDistance:time*BELT,rootY:shift.y};
+ return {mat,joints,feet,phase:p,beltDistance:time*BELT,rootY:shift.y,pelvisX:pelvis.x,pelvisYaw:pelvis.yaw,pelvisRoll:pelvis.roll,natural};
 }
 return {CYCLE,STANCE,STEP,BELT,sample,track,helpers:{v,I,translation,pivot,mapBone,solve,soleFit,R,clamp,smooth,mod}};
 });

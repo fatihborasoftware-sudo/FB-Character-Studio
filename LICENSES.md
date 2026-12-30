@@ -32,3 +32,5 @@ F015 smooth motion refinement modifies original MIT gait code only; no new exter
 F016 stair engine, physical box treads and contact verifier are original MIT code, reusing existing CC0 source rig data. No new third-party assets.
 
 F017 adds only original MIT UI/material shader code, no new external assets, skin photos or private reference materials. Earlier verified MakeHuman CC0 and credited hair textures and mesh licenses unchanged.
+
+F018 original MIT gait timing/rotation and geometry clearance verifier; no new third-party assets.
