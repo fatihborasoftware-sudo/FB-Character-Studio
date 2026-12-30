@@ -8,7 +8,7 @@ const read=b=>Buffer.from(b,'base64'),sha=b=>crypto.createHash('sha256').update(
 const shared=Object.fromEntries(Object.keys(counts).map(k=>[k,sha(read(orig[k]).subarray(0,counts[k]))]));
 const hmBase=JSON.parse(saved["hair-motion-rig.json"]),hmVariants={};
 const variants={},rigVariants={},walkVariants={},handVariants={},handBase=JSON.parse(saved["hand-rig-data.json"].toString()),blinkVariants={},blinkBase=JSON.parse(saved["blink-rig-data.json"].toString()),walkBase=JSON.parse(saved["walk-rig-data.json"].toString()),baseRig=JSON.parse(saved["rig-data.json"].toString()),rigQA=JSON.parse(saved["rig-qa.json"].toString());
-try{for(const [id,label,file] of [['bob','Blunt bob','toigo_blunt_bob.mhclo'],['long','Long hair','o4saken_long01.mhclo'],['bangs','Inverted bob with bangs','toigo_inverted_bob_with_bangs.mhclo']]){
+try{for(const [id,label,file] of [['bob','Blunt bob','toigo_blunt_bob.mhclo'],['long','Long hair','o4saken_long01.mhclo'],['bangs','Inverted bob with bangs','toigo_inverted_bob_with_bangs.mhclo'],['pony','High ponytail','original_ponytail']]){
  cp.execFileSync(process.execPath,['build-geometry.cjs',file],{stdio:'ignore'});
  hmVariants[id]=JSON.parse(fs.readFileSync('hair-motion-rig.json'));
  const m=parse('review-mesh.js'),p=parse('particles.js'),mmeta=JSON.parse(fs.readFileSync('geometry-meta.json','utf8'));

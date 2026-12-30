@@ -1,0 +1,29 @@
+{
+  "approvedUnchangedHashes": 10,
+  "oldStyleDataUnchanged": 6,
+  "pony": {
+    "vertices": 65072,
+    "triangleCount": 125528,
+    "hairVertices": 3567,
+    "hairPoints": 6510,
+    "points": 84000,
+    "weightsNormalized": true,
+    "exactRigidHeadBinding": true,
+    "bounds": [
+      [
+        -0.07787441824979019,
+        1.2575219348439766,
+        -0.20164797436484322
+      ],
+      [
+        0.07787441824979013,
+        1.6855516136415656,
+        0.1278599221789884
+      ]
+    ]
+  },
+  "walkSamples": 120,
+  "stairsSamples": 181,
+  "maxReachError": 0,
+  "allFinite": true
+}

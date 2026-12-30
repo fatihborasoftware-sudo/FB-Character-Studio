@@ -1,0 +1,66 @@
+{
+  "approvedHashes": 7,
+  "phaseSamples": 120,
+  "styles": {
+    "bun": {
+      "curves": 100,
+      "crownCurves": 0,
+      "lowerCurves": 100,
+      "distinctLagGroups": 100,
+      "meshSegments": 900,
+      "hologramPoints": 1000,
+      "maxTipLocalMM": 4.63053809419808,
+      "maxAdjacentIndependentDifferenceMM": 8.812791632971553,
+      "maxAdditionalRootMM": 0,
+      "disabledMotionMM": 0
+    },
+    "bob": {
+      "curves": 410,
+      "crownCurves": 110,
+      "lowerCurves": 300,
+      "distinctLagGroups": 410,
+      "meshSegments": 3690,
+      "hologramPoints": 4100,
+      "maxTipLocalMM": 10.804518921207878,
+      "maxAdjacentIndependentDifferenceMM": 21.407838910761463,
+      "maxAdditionalRootMM": 0,
+      "disabledMotionMM": 0
+    },
+    "long": {
+      "curves": 790,
+      "crownCurves": 180,
+      "lowerCurves": 610,
+      "distinctLagGroups": 790,
+      "meshSegments": 7110,
+      "hologramPoints": 7900,
+      "maxTipLocalMM": 26.2395360931692,
+      "maxAdjacentIndependentDifferenceMM": 51.45994710180888,
+      "maxAdditionalRootMM": 0,
+      "disabledMotionMM": 0
+    },
+    "bangs": {
+      "curves": 381,
+      "crownCurves": 110,
+      "lowerCurves": 271,
+      "distinctLagGroups": 381,
+      "meshSegments": 3429,
+      "hologramPoints": 3810,
+      "maxTipLocalMM": 9.261020322262292,
+      "maxAdjacentIndependentDifferenceMM": 18.36810828110773,
+      "maxAdditionalRootMM": 0,
+      "disabledMotionMM": 0
+    },
+    "pony": {
+      "curves": 652,
+      "crownCurves": 180,
+      "lowerCurves": 472,
+      "distinctLagGroups": 652,
+      "meshSegments": 5868,
+      "hologramPoints": 6520,
+      "maxTipLocalMM": 21.608949599652508,
+      "maxAdjacentIndependentDifferenceMM": 38.36791142246338,
+      "maxAdditionalRootMM": 0,
+      "disabledMotionMM": 0
+    }
+  }
+}

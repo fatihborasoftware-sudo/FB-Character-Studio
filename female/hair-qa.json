@@ -29,6 +29,13 @@
       "triangles": 123644,
       "fullHeight": 1.6868543383786458,
       "hairSource": "toigo_inverted_bob_with_bangs.mhclo"
+    },
+    "pony": {
+      "label": "High ponytail",
+      "vertices": 65072,
+      "triangles": 125528,
+      "fullHeight": 1.685556614802278,
+      "hairSource": "original_ponytail"
     }
   }
 }

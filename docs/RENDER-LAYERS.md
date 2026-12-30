@@ -15,3 +15,5 @@ F019 - source-weighted torso motion is shared by all five layers; no duplicated 
 F020 adds exact hair source masks and shared phase-based tip deformation, plus style-specific strand shading. All five layers use same hair pose; visual styling differs only. Preserve F019.
 
 F021 adds exact-anchor tapered 3D flyaways, distinct delayed tips and grouped hair deformation in shared motion. Solid layers use line curves, hologram uses corresponding ten samples each. Natural retains F020, Off disables motion. One renderer.
+
+F022 adds 06 Gym Mode as independent single studio view, white background, original procedural anatomy fibers, black athletic garments and selectable focus. Shared source high ponytail works in every mode. Entering temporarily chooses ponytail, exiting restores earlier hairstyle; no other geometry/rig change.

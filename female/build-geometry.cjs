@@ -82,7 +82,7 @@ function fit(f){
 const topGar=fit('wolgade_female_top_01.mhclo'),briefGar=fit('wolgade_female_panties_01.mhclo'),eyes=fit('low-poly.mhclo');
 // Fit the underwear surface outward only; never alter the approved body or eyes.
 briefGar.v=briefGar.v.map(p=>{const x=p[0],z=p[2]-.10,len=Math.hypot(x,z)||1,clearance=.080+.040*Math.pow(Math.abs(x)/len,2);return[p[0]+x/len*clearance,p[1],p[2]+z/len*clearance];});
-let hair=null;let hairFile=process.argv[2]||null;const keepMask=[...masked];if(hairFile){hair=fit(hairFile);masked.clear();for(const i of keepMask)masked.add(i);}
+let hair=null;let hairFile=process.argv[2]||null;const keepMask=[...masked];if(hairFile&&hairFile!=='original_ponytail'){hair=fit(hairFile);masked.clear();for(const i of keepMask)masked.add(i);}
 console.log('Garment delete group',masked.size,'cloth',topGar.v.length,briefGar.v.length,'eyes',eyes.v.length,'hair',hair?.v.length??0);
 // Subdivide actual quad topology once. Hidden covered body faces retain neighbor geometry for smooth subdivision, are not rendered.
 function compact(v,f,hide=[]){const ids=[...new Set(f.flat())],m=new Map(ids.map((id,i)=>[id,i]));return {v:ids.map(i=>v[i]),f:f.map(x=>x.map(i=>m.get(i))),hide};}
@@ -164,10 +164,22 @@ if(!hair){
  for(let pass=0;pass<4;pass++){const v=cap.v.map(q=>[...q]);for(const [i,nei] of bn)if(nei.length>=2)v[i]=add(mul(cap.v[i],.62),mul(avg(nei.map(j=>cap.v[j])),.38));cap.v=v;}
  
  components.push({name:'scalp',kind:3,o:subd(cap)});
+ if(hairFile==='original_ponytail'){
+  // Original swept ponytail: continuous tapered tube built in approved rest-space meters.
+  const vv=[],ff=[],uv=[],nr=48,nc=48;
+  const P0=[0,1.628,-.065],P1=[.012,1.680,-.176],P2=[.008,1.390,-.199],P3=[.018,1.258,-.158];
+  const sample=t=>P0.map((x,i)=>(1-t)**3*x+3*(1-t)**2*t*P1[i]+3*(1-t)*t*t*P2[i]+t**3*P3[i]);
+  for(let j=0;j<=nr;j++){let t=j/nr,c=sample(t),prev=sample(Math.max(0,t-.0001)),next=sample(Math.min(1,t+.0001)),d=unit(sub(next,prev)),b=unit([0,-d[2],d[1]]);
+   let radius=(.018+.036*Math.sin(Math.PI*Math.pow(t,.7)))*Math.pow(1-t,.48)+.002;
+   for(let i=0;i<nc;i++){let a=i/nc*2*Math.PI,r=radius*(1+.065*Math.sin(7*a+5*t)+.025*Math.cos(13*a-4*t));let q=[c[0]+r*Math.cos(a),c[1]+b[1]*r*.76*Math.sin(a),c[2]+b[2]*r*.76*Math.sin(a)];vv.push([q[0]/scale,q[1]/scale+floor,q[2]/scale+.25]);uv.push([i/nc,t]);}
+  }
+  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){let k=(i+1)%nc;ff.push([j*nc+i,(j+1)*nc+i,(j+1)*nc+k,j*nc+k]);}
+  components.push({name:'ponytail',kind:3,o:{v:vv,f:ff,uv,hide:[]}});
+ }else{
  const vv=[],ff=[],nr=29,nc=64,cy=top+.22,cz=.03;
  for(let j=0;j<=nr;j++)for(let i=0;i<nc;i++){let ph=j/nr*Math.PI,a=i/nc*Math.PI*2,rr=1+.038*Math.sin(7*a+3*ph)+.011*Math.cos(19*a-2*ph);vv.push([.35*rr*Math.sin(ph)*Math.cos(a),cy+.34*Math.cos(ph),cz+.33*rr*Math.sin(ph)*Math.sin(a)]);}
  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){let k=(i+1)%nc;ff.push([j*nc+i,j*nc+k,(j+1)*nc+k,(j+1)*nc+i]);}
- components.push({name:'bun',kind:3,o:{v:vv,f:ff,hide:[]}});
+ components.push({name:'bun',kind:3,o:{v:vv,f:ff,hide:[]}});}
 }
 // Same approved subdivision for positions; parallel interpolation of source
 // weights over identical topology. Garments inherit official proxy-map weights.

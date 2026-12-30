@@ -8,7 +8,7 @@ Download the repository ZIP, extract the complete folder (including LICENSE, LIC
 |---|---|---|
 | Khoa V10 full body | Real 360° geometry, sculpted proportions, red particle heart, Standard/Premium rendering, close-up | [HTML](khoa/10-Premium-Render-V10/index.html) |
 | Khoa V5 half body | Experimental weighted 16-bone idle, breathing, glances and skeletal overlay | [HTML](khoa/03A-Idle-V5/index.html) |
-| Female F021-public | Five shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
+| Female F022-public | Six shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
 
 ## Development milestones
 Khoa: V1 turntable, V2 neutral skeleton, V3/V4 red cardiac study, V5 weighted half-body idle, V6–V9 procedural full-body studies, V10 rendering refinement. Full-body skinning/walking is not complete.
@@ -84,3 +84,6 @@ All four styles now have distinct rest-space tip flexibility with scalp roots fi
 
 ## F021 independent strand movement
 Choose Walking, Hair detail, and Hair motion: Strands (default) for independently lagged thin 3D flyaway curves and visibly stronger lock movement. Use Natural (F020) for the earlier hair motion or Off for fixed hair. Four styles have 100 swept-bun, 410 blunt-bob, 790 long-hair and 381 inverted-bob curves; including a second low-flex crown zone and denser neck/shoulder tip fringe; each exact surface anchor has its own phase offset, nine line segments and ten matched sampled hologram points. The 84K/30K quality control refers to base particles; strand points are additional. Rest has static curves and no animated displacement. Procedural learning proof; not individual full scalp-to-tip groom simulation or physics collision solver.
+
+## F022 Gym Mode - sixth render layer
+Choose Layer 06 Gym Mode. The original licensed character receives an independently authored silver/white illustrative muscle-fiber material, charcoal training clothing, dark high ponytail and white studio. Use Muscle Focus to emphasize Legs, Upper body, Core & back, All, or None. Muscle emphasis is illustrative, not electrical activity, medical anatomy or exercise diagnosis. Gym automatically selects the new High ponytail; exiting restores the hairstyle selected before Gym. The ponytail is freely selectable in the other five layers too. Existing motion/rig and prior styles are preserved. All six share the one renderer and the same pose; no reference images or third-party artwork included.
