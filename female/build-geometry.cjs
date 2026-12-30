@@ -198,14 +198,16 @@ for(let i=0;i<pos.length;i++){let c=i%3;QP[i]=Math.round(clamp((pos[i]-qlo[c])/(
 const pack=a=>Buffer.from(a.buffer).toString('base64');const data={positions:pack(QP),normals:pack(QN),indices:pack(QI),materials:pack(MK),uvs:pack(UV),qlo,qhi,vertices:pos.length/3,triangles:idx.length/3};
 fs.writeFileSync('review-mesh.js','const REVIEW_MESH = '+JSON.stringify(data)+';\n');
 let seed=0x46454d33;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const N=84000,points=new Float32Array(N*8),pskin=new Float32Array(N*4),pwalk=new Float32Array(N*16),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
+const N=84000,points=new Float32Array(N*8),pskin=new Float32Array(N*4),pwalk=new Float32Array(N*16),hairMask=new Uint8Array(N),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
 for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(areas[m]<r)lo=m+1;else hi=m;}let k=lo*3,a=idx[k],b=idx[k+1],c=idx[k+2];let u=Math.sqrt(rng()),v=rng()*u,w=u-v;
  if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));const coverage=clamp((alpha[py*1024+px]/255-.23)/.17,0,1);if(rng()>coverage){j--;continue;}}
+ hairMask[j]=ks[a]===3?255:0;
  let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0;
  const delta=add(add(mul(blinkDelta.slice(a*3,a*3+3),1-u),mul(blinkDelta.slice(b*3,b*3+3),v)),mul(blinkDelta.slice(c*3,c*3+3),w));const nd=add(add(mul(blinkNormal.slice(a*3,a*3+3),1-u),mul(blinkNormal.slice(b*3,b*3+3),v)),mul(blinkNormal.slice(c*3,c*3+3),w));pd.push(...delta);pn.push(...nd);
  const hdelta=add(add(mul(handDelta.slice(a*3,a*3+3),1-u),mul(handDelta.slice(b*3,b*3+3),v)),mul(handDelta.slice(c*3,c*3+3),w)),hnd=add(add(mul(handNormal.slice(a*3,a*3+3),1-u),mul(handNormal.slice(b*3,b*3+3),v)),mul(handNormal.slice(c*3,c*3+3),w));hd.push(...hdelta);hn.push(...hnd);
  const ws=normalizeW([0,1,2,3].map(q=>skin[a*4+q]*(1-u)+skin[b*4+q]*v+skin[c*4+q]*w));for(let q=0;q<4;q++)pskin[j*4+q]=ws[q];const ww=normalizeWalk(Array.from({length:16},(_,q)=>walk[a*16+q]*(1-u)+walk[b*16+q]*v+walk[c*16+q]*w));for(let q=0;q<16;q++)pwalk[j*16+q]=ww[q];
  }
+fs.writeFileSync('hair-motion-rig.json',JSON.stringify({particles:N,mask:pack(hairMask)}));
 fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
 function sparse(d,n){let rows=[];for(let i=0;i<d.length/3;i++){const v=d.slice(i*3,i*3+3),q=n.slice(i*3,i*3+3);if(Math.max(...v.map(Math.abs),...q.map(Math.abs))>1e-7)rows.push([i,...v.map(x=>Math.round(x*1e6)),...q.map(x=>Math.round(x*1e5))]);}return rows;}
 fs.writeFileSync('blink-rig-data.json',JSON.stringify({source:lidMeta,vertices:pos.length/3,particles:N,vertexRows:sparse(blinkDelta,blinkNormal),particleRows:sparse(pd,pn)}));

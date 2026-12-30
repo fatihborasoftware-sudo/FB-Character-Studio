@@ -11,3 +11,5 @@ F016 adds true stair geometry and ascent state. All current construction/graphit
 F018 natural pelvic sway propagates across all five integrated visual levels from one shared WalkEngine root and weighted pose. Same paused phase and pelvis diagnostic confirmed across layers, staircase pose unchanged. No visual-only reshaping of anatomy.
 
 F019 - source-weighted torso motion is shared by all five layers; no duplicated geometry or layer-specific pose. Original gait remains preserved.
+
+F020 adds exact hair source masks and shared phase-based tip deformation, plus style-specific strand shading. All five layers use same hair pose; visual styling differs only. Preserve F019.

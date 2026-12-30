@@ -8,7 +8,7 @@ Download the repository ZIP, extract the complete folder (including LICENSE, LIC
 |---|---|---|
 | Khoa V10 full body | Real 360° geometry, sculpted proportions, red particle heart, Standard/Premium rendering, close-up | [HTML](khoa/10-Premium-Render-V10/index.html) |
 | Khoa V5 half body | Experimental weighted 16-bone idle, breathing, glances and skeletal overlay | [HTML](khoa/03A-Idle-V5/index.html) |
-| Female F019-public | Five shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
+| Female F020-public | Five shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
 
 ## Development milestones
 Khoa: V1 turntable, V2 neutral skeleton, V3/V4 red cardiac study, V5 weighted half-body idle, V6–V9 procedural full-body studies, V10 rendering refinement. Full-body skinning/walking is not complete.
@@ -78,3 +78,6 @@ Default Walking now includes subtle alternating pelvic translation, small axial 
 
 ## F019 natural upper-body motion
 Choose Walking, Natural gait, and Torso or Portrait detail. Source-weighted chest and shoulders counterrotate with the pelvis, with stabilized head and cleared hands. Original gait remains available. Five layers share the same motion. This is a restrained learning proof, not independent breast or hair physics.
+
+## F020 hair flow and strand detail
+All four styles now have distinct rest-space tip flexibility with scalp roots fixed, including submillimeter swept bun, restrained bobs, and longer shoulder-length shag with softly lagged tips. Select Walking and Hair detail; toggle Hair motion to compare at the same paused pose. Long hair keeps its credited diffuse/alpha and normal assets; the bobs and bun gain directional procedural strand shading. The same source hair masks drive all five visual layers, including the actual sampled hair points. This is a bounded procedural animation proof, not simulated strand physics or a collision solver.

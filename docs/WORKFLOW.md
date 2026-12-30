@@ -54,3 +54,6 @@ User asked for human-like pelvic sway. Put 2.1cm lateral transfer toward stance 
 
 ## F019 - Upper-body coordination
 Use shared source chest rotation with natural gait pelvis/legs held unchanged. Neck partially compensates; quaternion head stabilization preserves orientation. Keep body proportions and garment fit constant, verify both hand poses and foot contact. Preserve Original historical gait. Rebuild and verify source, generated HTML, hub, MD and checksums together.
+
+## F020 - Hair flow and strand detail
+Use original hair topology and approved source license. Generate particle source membership in build-geometry.cjs after accepted alpha sampling, without consuming new random values; build-hairstyles.cjs preserves base and creates hair-motion-data.js for each variant. Bind exact per-material mesh masks and source particle masks to shared vertex deformation. Root/crown and frontal-center regions protected, scale lower tips by style, use phase-driven lag and zero Rest with Hair motion OFF option. Recompute hair normals locally; no body/hair asset alterations. Use UV/normal data where licensed, and anti-aliased directional shading on simpler hair shells. Test fixed paused pose across all formats, neutral and style clearances, preserve prior revision.

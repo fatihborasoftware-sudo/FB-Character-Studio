@@ -36,3 +36,5 @@ F017 adds only original MIT UI/material shader code, no new external assets, ski
 F018 original MIT gait timing/rotation and geometry clearance verifier; no new third-party assets.
 
 F019 changes original animation code and documentation only (MIT); existing licensed geometry, textures and credits unchanged.
+
+F020 original hair-motion and shader code is MIT; no new external assets. Existing CC0 MakeHuman/Wolgade/MRT hair and 04saken CC BY 4.0 asset/texture credits preserved.

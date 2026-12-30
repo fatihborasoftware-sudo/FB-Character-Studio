@@ -1,14 +1,16 @@
 const fs=require('fs'),cp=require('child_process'),crypto=require('crypto'),path=require('path');
 const parse=(f)=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^const \w+ = /,'').replace(/;\s*$/,''));
-const files=['review-mesh.js','particles.js','landmarks.js','geometry-meta.json','female-clothed-body.stl','rig-data.json','rig-qa.json','walk-rig-data.json','blink-rig-data.json','hand-rig-data.json'], saved=Object.fromEntries(files.map(f=>[f,fs.readFileSync(f)]));
+const files=['review-mesh.js','particles.js','landmarks.js','geometry-meta.json','female-clothed-body.stl','rig-data.json','rig-qa.json','walk-rig-data.json','blink-rig-data.json','hand-rig-data.json','hair-motion-rig.json'], saved=Object.fromEntries(files.map(f=>[f,fs.readFileSync(f)]));
 const orig=parse('review-mesh.js'),meta=JSON.parse(saved['geometry-meta.json'].toString());
 const baseVerts=meta.parts.filter(p=>p.kind!==3).reduce((s,p)=>s+p.vertices,0),baseTris=meta.parts.filter(p=>p.kind!==3).reduce((s,p)=>s+p.triangles,0);
 const counts={positions:baseVerts*6,normals:baseVerts*3,materials:baseVerts,indices:baseTris*12,uvs:baseVerts*4};
 const read=b=>Buffer.from(b,'base64'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const shared=Object.fromEntries(Object.keys(counts).map(k=>[k,sha(read(orig[k]).subarray(0,counts[k]))]));
+const hmBase=JSON.parse(saved["hair-motion-rig.json"]),hmVariants={};
 const variants={},rigVariants={},walkVariants={},handVariants={},handBase=JSON.parse(saved["hand-rig-data.json"].toString()),blinkVariants={},blinkBase=JSON.parse(saved["blink-rig-data.json"].toString()),walkBase=JSON.parse(saved["walk-rig-data.json"].toString()),baseRig=JSON.parse(saved["rig-data.json"].toString()),rigQA=JSON.parse(saved["rig-qa.json"].toString());
 try{for(const [id,label,file] of [['bob','Blunt bob','toigo_blunt_bob.mhclo'],['long','Long hair','o4saken_long01.mhclo'],['bangs','Inverted bob with bangs','toigo_inverted_bob_with_bangs.mhclo']]){
  cp.execFileSync(process.execPath,['build-geometry.cjs',file],{stdio:'ignore'});
+ hmVariants[id]=JSON.parse(fs.readFileSync('hair-motion-rig.json'));
  const m=parse('review-mesh.js'),p=parse('particles.js'),mmeta=JSON.parse(fs.readFileSync('geometry-meta.json','utf8'));
  for(const k of Object.keys(counts))if(sha(read(m[k]).subarray(0,counts[k]))!==shared[k])throw Error('Body buffers changed '+id+' '+k);
  variants[id]={label,mesh:Object.fromEntries(Object.keys(counts).map(k=>[k,read(m[k]).subarray(counts[k]).toString('base64')])),particles:p,vertices:m.vertices,triangles:m.triangles,hairSource:file,fullHeight:mmeta.fullHeight};
@@ -23,4 +25,5 @@ fs.writeFileSync('walk-data.js','const WALK_DATA = '+JSON.stringify({base:walkBa
 
 fs.writeFileSync('blink-data.js','const BLINK_DATA = '+JSON.stringify({base:blinkBase,variants:blinkVariants})+';\n');
 
+fs.writeFileSync('hair-motion-data.js','const HAIR_MOTION_DATA = '+JSON.stringify({base:hmBase,variants:hmVariants})+';\n');
 fs.writeFileSync('hand-data.js','const HAND_DATA = '+JSON.stringify({base:handBase,variants:handVariants})+';\n');

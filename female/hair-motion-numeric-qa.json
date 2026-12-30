@@ -1,0 +1,47 @@
+{
+  "approvedHashes": 12,
+  "stages": 5,
+  "phaseSamples": 120,
+  "styles": {
+    "bun": {
+      "hairVertices": 3135,
+      "rootFixedVertices": 1919,
+      "centralFrontProtected": 177,
+      "hairPoints": 3785,
+      "nonHairPoints": 80215,
+      "maxMeshTipMM": 0.622352081284378,
+      "maxParticleTipMM": 0.622352081284378,
+      "neutralDelta": 0
+    },
+    "bob": {
+      "hairVertices": 1510,
+      "rootFixedVertices": 842,
+      "centralFrontProtected": 1,
+      "hairPoints": 5901,
+      "nonHairPoints": 78099,
+      "maxMeshTipMM": 5.661350300367617,
+      "maxParticleTipMM": 5.659393094727028,
+      "neutralDelta": 0
+    },
+    "long": {
+      "hairVertices": 15033,
+      "rootFixedVertices": 5709,
+      "centralFrontProtected": 244,
+      "hairPoints": 57070,
+      "nonHairPoints": 26930,
+      "maxMeshTipMM": 17.460759340565836,
+      "maxParticleTipMM": 17.460759340565836,
+      "neutralDelta": 0
+    },
+    "bangs": {
+      "hairVertices": 2670,
+      "rootFixedVertices": 2008,
+      "centralFrontProtected": 165,
+      "hairPoints": 6769,
+      "nonHairPoints": 77231,
+      "maxMeshTipMM": 4.722730111140514,
+      "maxParticleTipMM": 4.719343328446154,
+      "neutralDelta": 0
+    }
+  }
+}
