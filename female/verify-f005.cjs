@@ -1,0 +1,18 @@
+const fs=require('fs'),crypto=require('crypto'),path=require('path');
+const old=process.argv[2];if(!old)throw Error('Pass previous female directory');
+const j=(f)=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^const \w+ = /,'').replace(/;\s*$/,''));
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const a=j(path.join(old,'hair-qa.json')),b=j('hair-qa.json');
+if(JSON.stringify(a.shared)!==JSON.stringify(b.shared))throw Error('Non-hair data differs');
+const meshA=j(path.join(old,'review-mesh.js')),meshB=j('review-mesh.js');if(JSON.stringify(meshA)!==JSON.stringify(meshB))throw Error('Original swept bun geometry differs');
+const mA=j(path.join(old,'geometry-meta.json')),mB=j('geometry-meta.json');if(JSON.stringify(mA.landmarks)!==JSON.stringify(mB.landmarks))throw Error('Landmarks differ');
+const stA=j(path.join(old,'styles.js')),stB=j('styles.js');
+for(const k of ['bob','bangs'])if(JSON.stringify(stA.variants[k])!==JSON.stringify(stB.variants[k]))throw Error('Bob geometry changed '+k);
+const shader=(f)=>JSON.parse(fs.readFileSync(f,'utf8').match(/const pencilFS=("[^\r\n]*");/)[1]);
+const sa=shader(path.join(old,'viewer.js')),sb=shader('viewer.js');
+const body=s=>s.slice(s.indexOf(' }else if(K>1.5)'));
+if(body(sa)!==body(sb))throw Error('Body, eye or final shading changed');
+const prefix=s=>s.slice(s.indexOf('void main(){'),s.indexOf(' }else if(K>2.5)'));
+if(prefix(sa)!==prefix(sb))throw Error('Common body/cloth shading changed');
+fs.writeFileSync('f005-preservation-qa.json',JSON.stringify({sharedNonhairBuffers:b.shared,bodyShaderSha256:sha(body(sb)),commonShaderSha256:sha(prefix(sb)),originalBunGeometryUnchanged:true,bobAndBangsGeometryAndParticlesUnchanged:true,landmarksUnchanged:true,longHairOnlyGeometryChanged:true},null,2));
+console.log('PASS all F004 body/cloth/face/eye buffers and shader branches unchanged, bun and bobs exact geometry');

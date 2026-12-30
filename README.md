@@ -2,17 +2,17 @@
 **A free, browser-based anatomy and character-development laboratory by FB Software Solutions.** Learn how a digital human develops from neutral geometry, through particle rendering, to carefully verified motion.
 
 ## Explore the work
-Download or clone this repository, then open [index.html](index.html) in a WebGL-capable browser. GitHub's source viewer doesn't itself execute HTML. Each demo bundles its code and assets for offline use.
+Download the repository ZIP, extract the complete folder (including LICENSE, LICENSES.md and licenses/), then open index.html in a WebGL-capable browser. GitHub's source viewer does not execute HTML. The classic-script demos bundle local assets. Direct file:// opening is intended but was not verified by the browser controller. The verified alternative is local HTTP: from the extracted root run node serve-local.cjs (or python -m http.server 8000 --bind 127.0.0.1), then open http://127.0.0.1:8000/ in Chrome. No internet connection is required after extraction.
 
 | Study | What you can explore | Demo |
 |---|---|---|
 | Khoa V10 full body | Real 360° geometry, sculpted proportions, red particle heart, Standard/Premium rendering, close-up | [HTML](khoa/10-Premium-Render-V10/index.html) |
 | Khoa V5 half body | Experimental weighted 16-bone idle, breathing, glances and skeletal overlay | [HTML](khoa/03A-Idle-V5/index.html) |
-| Female F004-public | Synchronized construction, soft/deep graphite with natural shading, four selectable hairstyles and hologram on real adult topology | [HTML](female/index.html) |
+| Female F005-public | Synchronized construction, soft/deep graphite with natural shading, four selectable hairstyles and hologram on real adult topology | [HTML](female/index.html) |
 
 ## Development milestones
 Khoa: V1 turntable, V2 neutral skeleton, V3/V4 red cardiac study, V5 weighted half-body idle, V6–V9 procedural full-body studies, V10 rendering refinement. Full-body skinning/walking is not complete.
-Female: F003 anatomy-study workflow combines licensed MakeHuman CC0 geometry, statically baked weighted pose, modest fitted clothing and synchronized three-angle comparison. F004-public preserves the F003 human body, face, eyes, top and landmarks byte-for-byte; refits only briefs, adds natural soft body shading, more detailed graphite facial rendering and four genuine 3D hairstyles. Use the HAIR STYLE selector in the top bar; long hair is the default. Portrait → Face Detail → Full Body cycles synchronized zoom. It is not an exact private reference reconstruction or tested animation rig.
+Female: F003 anatomy-study workflow combines licensed MakeHuman CC0 geometry, statically baked weighted pose, modest fitted clothing and synchronized three-angle comparison. F004-public established and F005-public preserves the F003 human body, face, eyes, top and landmarks byte-for-byte; refits only briefs, adds natural soft body shading, more detailed graphite facial rendering and four genuine 3D hairstyles. Use the HAIR STYLE selector in the top bar; long hair is the default. Portrait → Face Detail → Full Body cycles synchronized zoom. F005 adds a dedicated HAIR DETAIL camera for crown, profile, rear and tapered ends; long hair has refined fringe, crown refinement, alpha coverage and licensed normal-map strand highlights. It is not an exact private reference reconstruction or tested animation rig.
 
 ## Reproduce the demos
 Node.js, no npm packages needed:
@@ -21,8 +21,8 @@ Node.js, no npm packages needed:
     node build-hairstyles.cjs
     cd ..
     node build-demos.cjs
-Open index.html or serve locally: python -m http.server 8000
-No API keys, network runtime or account needed. To regenerate the optimized CC BY texture/alpha derivative from the included original PNG, optionally run python build-hair-texture.py in female/ with Pillow installed before geometry/hairstyle generation.
+For the tested route, run node serve-local.cjs from the extracted repository root and open http://127.0.0.1:8000/; Python fallback: python -m http.server 8000 --bind 127.0.0.1. Direct file opening remains unverified.
+No API keys, network runtime or account needed. To regenerate the optimized CC BY diffuse/alpha and normal-map derivatives from the included original PNGs, optionally run python build-hair-texture.py in female/ with Pillow installed before geometry/hairstyle generation.
 
 ## Learn with the workflow
 [Build workflow](docs/WORKFLOW.md) · [Character anatomy study skill v1.0.0](skills/character-anatomy-study/SKILL.md) · [Verification](docs/QA.md)

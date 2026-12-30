@@ -88,8 +88,18 @@ const components=[
 if(hair){
  if(hairFile==='o4saken_long01.mhclo'){
    const v=[],uv=[],f=[],map=new Map();
-   for(let i=0;i<hair.f.length;i++){const face=hair.f[i],uvFace=hair.uvFaces[i];f.push(face.map((j,k)=>{const t=uvFace[k],key=j+','+t;if(!map.has(key)){map.set(key,v.length);v.push(hair.v[j]);uv.push(hair.uvs[t]||[0,0]);}return map.get(key);}));}
+   // Shape only the separate long-hair surface: softly tame stray crown cards and
+   // sweep the forward fringe outward around the left eye, preserving the layered look.
+   const smooth=(a,b,t)=>{let x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x);};
+   const viewed=p=>{let X=p[0]*scale,Y=(p[1]-floor)*scale,Z=(p[2]-.25)*scale;
+     const front=smooth(.065,.115,Z), fringe=front*Math.exp(-Math.pow((Y-1.568)/.055,2)-Math.pow((X+.026)/.044,2));
+     X-=.022*fringe;Y+=.004*fringe;
+     const crown=Math.max(0,Y-1.683);Y-=crown*.43*smooth(1.683,1.715,Y);
+     return[X/scale,Y/scale+floor,Z/scale+.25];
+   };
+   for(let i=0;i<hair.f.length;i++){const face=hair.f[i],uvFace=hair.uvFaces[i];f.push(face.map((j,k)=>{const t=uvFace[k],key=j+','+t;if(!map.has(key)){map.set(key,v.length);v.push(viewed(hair.v[j]));uv.push(hair.uvs[t]||[0,0]);}return map.get(key);}));}
    components.push({name:'hair',kind:3,o:{v,f,uv,hide:[]}});
+
  }else components.push({name:'hair',kind:3,o:compact(hair.v,hair.f)});
 }
 // If official bun unavailable, add original swept scalp using actual body scalp topology and a restrained hair accessory.
@@ -125,7 +135,7 @@ fs.writeFileSync('review-mesh.js','const REVIEW_MESH = '+JSON.stringify(data)+';
 let seed=0x46454d33;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const N=84000,points=new Float32Array(N*8),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
 for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(areas[m]<r)lo=m+1;else hi=m;}let k=lo*3,a=idx[k],b=idx[k+1],c=idx[k+2];let u=Math.sqrt(rng()),v=rng()*u,w=u-v;
- if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));if(alpha[py*1024+px]<90){j--;continue;}}
+ if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));const coverage=clamp((alpha[py*1024+px]/255-.23)/.17,0,1);if(rng()>coverage){j--;continue;}}
  let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0; }
 fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
 const fmt=v=>[v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale];
@@ -137,8 +147,8 @@ for(const s of ['L','R']){
  let l=s.toLowerCase(),k=s;
  landmarks[k+'sh']=fmt(J[s].shoulder);landmarks[k+'el']=fmt(transform(J[s].elbow,'arm'+s));landmarks[k+'wr']=fmt(transform(joint('wrist.'+s+'____head'),'fore'+s));landmarks[k+'ha']=fmt(transform(joint('wrist.'+s+'____tail'),'fore'+s));landmarks[k+'hi']=fmt(J[s].hip);landmarks[k+'kn']=fmt(transform(joint('lowerleg01.'+s+'____head'),'leg'+s));landmarks[k+'an']=fmt(transform(J[s].ankle,'leg'+s));landmarks[k+'to']=fmt(transform(joint('foot.'+s+'____tail'),'foot'+s));
 }
-const meta={build:'F004-PUBLIC',source:'MakeHuman official CC0 base + adult female target + source default weights; fitted CC0 modest garment assets',sourceVertices:V.length,bodyQuads:bodyFaces.length,maskedVertices:masked.size,parts,vertices:data.vertices,triangles:data.triangles,particles:N,bodyHeight:1.68,fullHeight:Math.max(...pos.filter((_,i)=>i%3===1)),landmarks,hairSource:hairFile||'original scalp derived from CC0 topology and separate bun accessory',pose:{arms:'36 deg adduction + elbow extension',legs:'8.8 deg adduction plus foot inverse to retain sole'}};
+const meta={build:'F005-PUBLIC',source:'MakeHuman official CC0 base + adult female target + source default weights; fitted CC0 modest garment assets',sourceVertices:V.length,bodyQuads:bodyFaces.length,maskedVertices:masked.size,parts,vertices:data.vertices,triangles:data.triangles,particles:N,bodyHeight:1.68,fullHeight:Math.max(...pos.filter((_,i)=>i%3===1)),landmarks,hairSource:hairFile||'original scalp derived from CC0 topology and separate bun accessory',pose:{arms:'36 deg adduction + elbow extension',legs:'8.8 deg adduction plus foot inverse to retain sole'}};
 fs.writeFileSync('geometry-meta.json',JSON.stringify(meta,null,2));fs.writeFileSync('landmarks.js','const STUDY_META = '+JSON.stringify(meta)+';\n');
-const stl=Buffer.alloc(84+idx.length/3*50);stl.write('F004 PUBLIC MakeHuman licensed clothed adult anatomy review',0,'ascii');stl.writeUInt32LE(idx.length/3,80);for(let t=0;t<idx.length/3;t++){let off=84+t*50,p=idx.slice(t*3,t*3+3).map(at),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));for(let q=0;q<3;q++)stl.writeFloatLE(n[q],off+q*4);for(let q=0;q<9;q++)stl.writeFloatLE(p[Math.floor(q/3)][q%3],off+12+q*4);}
+const stl=Buffer.alloc(84+idx.length/3*50);stl.write('F005 PUBLIC MakeHuman licensed clothed adult anatomy review',0,'ascii');stl.writeUInt32LE(idx.length/3,80);for(let t=0;t<idx.length/3;t++){let off=84+t*50,p=idx.slice(t*3,t*3+3).map(at),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));for(let q=0;q<3;q++)stl.writeFloatLE(n[q],off+q*4);for(let q=0;q<9;q++)stl.writeFloatLE(p[Math.floor(q/3)][q%3],off+12+q*4);}
 fs.writeFileSync('female-clothed-body.stl',stl);console.log(meta);
 

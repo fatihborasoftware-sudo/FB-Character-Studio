@@ -1,0 +1,15 @@
+{
+  "sharedNonhairBuffers": {
+    "positions": "edef7894740daebbe8a5214f7673627bd2936e02c4819062198c9adb3401d11a",
+    "normals": "55db31940ed31f47e096a19cc305954b8b297260762f4824d947988e956b19ea",
+    "materials": "d3f5f489c0b81224171634381a8383b461c3b61eda07465b52c98603729b72ec",
+    "indices": "81c5478661190dfa348fad99bcbe38d65729acbe3bb71c93ef1cd6fc7e78ba7d",
+    "uvs": "28c9efe5fa790996a10294a57bb5c38baf65a3fe5f30d8d08333be337a2cebfb"
+  },
+  "bodyShaderSha256": "0c607d90776aeb3c2a06a4527de2ef69acbd3d6ba47bcb8fdbb2af7959422dd5",
+  "commonShaderSha256": "da1ea51f573a19e56e4f5f85728c93500aa945c1e1720884ea8834fe85307f1b",
+  "originalBunGeometryUnchanged": true,
+  "bobAndBangsGeometryAndParticlesUnchanged": true,
+  "landmarksUnchanged": true,
+  "longHairOnlyGeometryChanged": true
+}
