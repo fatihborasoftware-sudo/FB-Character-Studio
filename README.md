@@ -8,7 +8,7 @@ Download the repository ZIP, extract the complete folder (including LICENSE, LIC
 |---|---|---|
 | Khoa V10 full body | Real 360° geometry, sculpted proportions, red particle heart, Standard/Premium rendering, close-up | [HTML](khoa/10-Premium-Render-V10/index.html) |
 | Khoa V5 half body | Experimental weighted 16-bone idle, breathing, glances and skeletal overlay | [HTML](khoa/03A-Idle-V5/index.html) |
-| Female F022-public | Six shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
+| Female F023-public | Six shared render levels, source-weighted hands, diaphragm breathing, smooth treadmill walk with natural hip transfer and upper-body counterrotation, real stair ascent and four hairstyles | [HTML](female/index.html) |
 
 ## Development milestones
 Khoa: V1 turntable, V2 neutral skeleton, V3/V4 red cardiac study, V5 weighted half-body idle, V6–V9 procedural full-body studies, V10 rendering refinement. Full-body skinning/walking is not complete.
@@ -87,3 +87,6 @@ Choose Walking, Hair detail, and Hair motion: Strands (default) for independentl
 
 ## F022 Gym Mode - sixth render layer
 Choose Layer 06 Gym Mode. The original licensed character receives an independently authored silver/white illustrative muscle-fiber material, charcoal training clothing, dark high ponytail and white studio. Use Muscle Focus to emphasize Legs, Upper body, Core & back, All, or None. Muscle emphasis is illustrative, not electrical activity, medical anatomy or exercise diagnosis. Gym automatically selects the new High ponytail; exiting restores the hairstyle selected before Gym. The ponytail is freely selectable in the other five layers too. Existing motion/rig and prior styles are preserved. All six share the one renderer and the same pose; no reference images or third-party artwork included.
+
+## F023 Gym anatomical relief
+Layer 06 now uses measured rest-space limb charts, independently tapered longitudinal muscle bundles, paired segmented rectus columns, diagonal oblique fibers, pale lateral thigh and Achilles transitions, and real surface-gradient normal shading. Select Muscle Focus None for grayscale sculpted relief and Legs for feathered red emphasis. New Legs detail and direct female/index.html?layer=gym entry (high ponytail by default). Geometry, motion, other five materials and clothing retained. This is an original stylized surface anatomy illustration, not an anatomical dissection mesh or clinically accurate muscle activation.

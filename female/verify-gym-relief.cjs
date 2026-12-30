@@ -1,0 +1,13 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('assert');
+const old=process.argv[2];if(!old)throw Error('Pass F022 female folder');
+const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const files=['review-mesh.js','particles.js','styles.js','motion-data.js','walk-data.js','hand-data.js','blink-data.js','hair-motion-data.js','hair-texture.js','strand-root-data.js','walk-engine.js','stair-engine.js','landmarks.js','female-clothed-body.stl','rig-data.json','rig-qa.json','build-geometry.cjs','build-hairstyles.cjs'];
+for(const f of files)assert.equal(sha(f),sha(path.join(old,f)),f);
+const material=fs.readFileSync('gym-material.js','utf8'),viewer=fs.readFileSync('viewer.js','utf8');
+assert(material.includes('dFdx(WP)')&&material.includes('dFdx(h)')&&material.includes('normalize(base-g)'));
+assert(viewer.includes('gymMaterial.fragmentShader=GYM_ANATOMY_FRAGMENT'));
+assert(!material.includes('gl_Position'));
+const lines=material.split(/\r?\n/).filter(l=>/^\s*bundle\(A,/.test(l)),rect=material.split(/\r?\n/).filter(l=>/^\s*rectus\(A,/.test(l));
+const bundleData=lines.map(l=>{const f=l.trim().slice(7,-2).split(',');const nums=f.slice(3,12).map(Number);assert(nums.every(Number.isFinite));assert(nums[0]<nums[1]);assert(nums[6]>0&&nums[6]<.004);assert(nums[7]>0);return nums});
+const report={identicalApprovedAssetsAndSources:files.length,bundleCount:lines.length,pairedRectusRows:rect.length,reliefAmplitudeM:bundleData.map(x=>x[6]),normalGradient:true,vertexDisplacement:false,sharedSource:true};
+fs.writeFileSync('gym-relief-qa.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

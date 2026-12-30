@@ -44,3 +44,5 @@ F021 adds original MIT procedural strand geometry and shared shader code. No new
 F021 final strand root mask is a derived boolean eligibility table generated from previously credited 04saken CC BY 4.0 alpha/UV assets; attribution retained. Crown/end curves are original MIT procedural code.
 
 F022 uses existing MakeHuman CC0 scalp topology with original authored procedural ponytail geometry and strand code (MIT), original procedural Gym rendering code (MIT), existing licensed clothing, mesh, hair/texture credits unchanged. No supplied reference images, artwork, logos or watermarks bundled.
+
+F023 original MIT shader/material/measurement and QA code, no external assets or copied reference images. Previous geometry/rig/hair/texture licenses unchanged.

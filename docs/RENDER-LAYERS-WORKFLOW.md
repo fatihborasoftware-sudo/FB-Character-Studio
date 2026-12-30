@@ -18,3 +18,5 @@ F020: inspect the same paused phase across Construction/Graphite/Color/Realistic
 F021: test generated line/particle parameter parity, same paused phase across styles/layers, second-tread regression, neutral reset, and no added external assets. The additional curves use actual shared head transforms and source hair deformation.
 
 F022: preserve previous five layers, add sixth Gym mode with an independent fragment shader over exact shared vertex deformation. Use six-layer same paused gait and neutral graphite round-trip QA, verify ponytail points and strands, exercise Gym stair/idle/breath, document any untested controls and limitations.
+
+F023: verify monochrome prior-to-current comparison at exact same 45-degree torso/camera/hair; test selected red and Legs detail, all six paused layers, actual stair bend, neutral pixel round-trip. Record true shading relief vs mesh/medical claims.
