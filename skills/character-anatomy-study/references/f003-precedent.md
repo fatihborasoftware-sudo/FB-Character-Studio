@@ -1,0 +1,2 @@
+# Public F003 anatomy precedent
+Use female/source/ CC0 MakeHuman geometry, targets, skeleton/weights, modest Wolgade clothing and official eye mesh. Original procedural scalp/bun uses CC0 topology and independently generated geometry; no external hair asset. Static pose bake, not runtime rig. From repository root: cd female; node build-geometry.cjs; cd ..; node build-demos.cjs. Open female/index.html, inspect front/profile/rear and graphite/hologram modes. See LICENSES.md and docs/WORKFLOW.md.

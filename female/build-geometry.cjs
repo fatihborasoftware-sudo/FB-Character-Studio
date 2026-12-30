@@ -1,0 +1,128 @@
+// F003: actual MakeHuman CC0 adult anatomical topology and source weights.
+// Custom offline morph/pose/garment fitter; no MakeHuman program code imported.
+const fs=require('fs'),path=require('path'),src=f=>path.join('source',f),read=f=>fs.readFileSync(src(f),'utf8');
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),avg=a=>mul(a.reduce(add,[0,0,0]),1/a.length),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function obj(f){let verts=[],faces=[],group='body';for(let l of read(f).split(/\r?\n/)){const q=l.trim().split(/\s+/);if(q[0]==='v')verts.push(q.slice(1,4).map(Number));if(q[0]==='g')group=q[1];if(q[0]==='f')faces.push({g:group,ids:q.slice(1).map(a=>parseInt(a.split('/')[0])-1)});}return{verts,faces};}
+let base=obj('base.obj'),V=base.verts.map(a=>[...a]);const groups={};for(let f of base.faces)(groups[f.g]??=[]).push(f.ids);
+for(let file of ['caucasian-female-young.target','universal-female-young-averagemuscle-averageweight.target'])for(let l of read(file).split(/\r?\n/)){if(!/^\d/.test(l))continue;let [i,x,y,z]=l.trim().split(/\s+/).map(Number);V[i]=add(V[i],[x,y,z]);}
+const sk=JSON.parse(read('default.mhskel')),weights=JSON.parse(read('default_weights.mhw')).weights;
+function joint(name){let inds=sk.joints[name];if(!inds)throw Error('Missing official joint '+name);return avg(inds.map(i=>V[i]));}
+const rad=d=>d*Math.PI/180;
+const rz=(v,a)=>[Math.cos(a)*v[0]-Math.sin(a)*v[1],Math.sin(a)*v[0]+Math.cos(a)*v[1],v[2]];
+const rx=(v,a)=>[v[0],Math.cos(a)*v[1]-Math.sin(a)*v[2],Math.sin(a)*v[1]+Math.cos(a)*v[2]];
+const ry=(v,a)=>[Math.cos(a)*v[0]+Math.sin(a)*v[2],v[1],-Math.sin(a)*v[0]+Math.cos(a)*v[2]];
+const rot=(p,center,fn,a)=>add(center,fn(sub(p,center),a));
+const desc=(name,parent)=>{let q=name;while(q){if(q===parent)return true;q=sk.bones[q]?.parent;}return false;};
+const cat={};for(const b of Object.keys(weights)){
+ let k='body';for(const s of ['L','R']){
+  if(desc(b,'lowerarm01.'+s))k='fore'+s;
+  else if(desc(b,'upperarm01.'+s))k='arm'+s;
+  if(desc(b,'foot.'+s))k='foot'+s;
+  else if(desc(b,'upperleg01.'+s))k='leg'+s;
+ }cat[b]=k;
+}
+let J={};
+for(const s of ['L','R']){
+ const sign=s==='L'?1:-1;
+ const shoulder=joint('upperarm01.'+s+'____head'),elbow=joint('lowerarm01.'+s+'____head'),hip=joint('upperleg01.'+s+'____head'),ankle=joint('foot.'+s+'____head');
+ J[s]={shoulder,elbow,hip,ankle,armA:rad(-sign*36),legA:rad(-sign*8.8),foreA:rad(30)};
+}
+function transform(v,k){
+ if(k==='body')return v;
+ let s=k.at(-1),j=J[s],x=v;
+ if(k.startsWith('arm')||k.startsWith('fore')){
+  x=rot(x,j.shoulder,rz,j.armA);
+  if(k.startsWith('fore'))x=rot(x,rot(j.elbow,j.shoulder,rz,j.armA),rx,j.foreA);
+  return x;
+ }
+ if(k.startsWith('leg')||k.startsWith('foot')){
+  x=rot(x,j.hip,rz,j.legA);
+  if(k.startsWith('foot'))x=rot(x,rot(j.ankle,j.hip,rz,j.legA),rz,-j.legA);
+  return x;
+ }
+ return v;
+}
+const wv=Array.from({length:V.length},()=>({}));
+for(const[b,arr]of Object.entries(weights))for(const[i,w]of arr)wv[i][cat[b]]=(wv[i][cat[b]]||0)+w;
+let posed=V.map((v,i)=>{let ws=wv[i],sum=Object.values(ws).reduce((a,b)=>a+b,0);if(sum<1e-10)return v;let a=[0,0,0];for(let[k,w]of Object.entries(ws))a=add(a,mul(transform(v,k),w/sum));return a;});
+const idsBody=[...new Set(groups.body.flat())];let floor=Math.min(...idsBody.map(i=>posed[i][1])),top=Math.max(...idsBody.map(i=>posed[i][1])),scale=1.68/(top-floor);
+// Pose and fit garments from official barycentric mappings and correct axis scales.
+const masked=new Set();
+function fit(f){
+ const lines=read(f).split(/\r?\n/);let map=[],sc=[1,1,1],mode='',objName='';
+ for(let l of lines){l=l.trim();if(!l||l.startsWith('#'))continue;let q=l.split(/\s+/);
+  if(q[0]==='obj_file')objName=q[1];
+  if(/^[xyz]_scale$/.test(q[0])){let c='xyz'.indexOf(q[0][0]);sc[c]=Math.abs(V[+q[1]][c]-V[+q[2]][c])/Number(q[3]);}
+  if(q[0]==='verts'){mode='map';continue;}if(q[0]==='delete_verts'){mode='delete';continue;}
+  if(mode==='map'&&/^\d+$/.test(q[0])){if(q.length===1)map.push({i:[+q[0]],w:[1],d:[0,0,0]});else if(q.length>=9)map.push({i:q.slice(0,3).map(Number),w:q.slice(3,6).map(Number),d:q.slice(6,9).map(Number)});}
+  if(mode==='delete'&&/^\d+$/.test(q[0])){for(let j=0;j<q.length;j++){let n=+q[j];if(!Number.isFinite(n))continue;if(q[j+1]==='-'){let e=+q[j+2];for(let k=n;k<=e;k++)masked.add(k);j+=2;}else masked.add(n);}}
+ }
+ let o=obj(objName);if(map.length!==o.verts.length)throw Error('Asset map size '+f+' '+map.length+'/'+o.verts.length);
+ let fitted=map.map(m=>{let v=[0,0,0];for(let k=0;k<m.i.length;k++)v=add(v,mul(posed[m.i[k]],m.w[k]));return add(v,m.d.map((x,i)=>x*sc[i]));});
+ return{v:fitted,f:o.faces.map(x=>x.ids),name:f};
+}
+const topGar=fit('wolgade_female_top_01.mhclo'),briefGar=fit('wolgade_female_panties_01.mhclo'),eyes=fit('low-poly.mhclo');
+let hair=null;let hairFile=null;if(hairFile)hair=fit(hairFile);
+console.log('Garment delete group',masked.size,'cloth',topGar.v.length,briefGar.v.length,'eyes',eyes.v.length,'hair',hair?.v.length??0);
+// Subdivide actual quad topology once. Hidden covered body faces retain neighbor geometry for smooth subdivision, are not rendered.
+function compact(v,f,hide=[]){const ids=[...new Set(f.flat())],m=new Map(ids.map((id,i)=>[id,i]));return {v:ids.map(i=>v[i]),f:f.map(x=>x.map(i=>m.get(i))),hide};}
+function subd(o){
+ const {v,f,hide}=o,fp=f.map(x=>avg(x.map(i=>v[i]))),edges=new Map(),vf=Array.from({length:v.length},()=>[]),ve=Array.from({length:v.length},()=>new Set());
+ const ek=(a,b)=>a<b?a+','+b:b+','+a;
+ for(let i=0;i<f.length;i++){let a=f[i];for(let j=0;j<a.length;j++){let s=a[j],t=a[(j+1)%a.length],k=ek(s,t);vf[s].push(i);ve[s].add(t);ve[t].add(s);let e=edges.get(k);if(!e)edges.set(k,e={s,t,faces:[]});e.faces.push(i);}}
+ let nv=v.map((p,i)=>{let nei=[...ve[i]],bf=nei.filter(j=>edges.get(ek(i,j)).faces.length===1);if(bf.length>=2)return mul(add(mul(p,6),add(v[bf[0]],v[bf[1]])),1/8);let n=nei.length;if(n<3||!vf[i].length)return p;let F=avg(vf[i].map(j=>fp[j])),R=avg(nei.map(j=>mul(add(p,v[j]),.5)));return mul(add(add(F,mul(R,2)),mul(p,n-3)),1/n);});
+ for(let e of edges.values()){e.idx=nv.length;let pe=add(v[e.s],v[e.t]);nv.push(e.faces.length===2?mul(add(pe,add(fp[e.faces[0]],fp[e.faces[1]])),.25):mul(pe,.5));}
+ let fi=nv.length;nv.push(...fp);let nf=[],nh=[];for(let i=0;i<f.length;i++){let a=f[i];for(let j=0;j<a.length;j++){let p=a[j],q=a[(j+1)%a.length],r=a[(j+a.length-1)%a.length];nf.push([p,edges.get(ek(p,q)).idx,fi+i,edges.get(ek(r,p)).idx]);nh.push(hide[i]||false);}}return{v:nv,f:nf,hide:nh};
+}
+// Body delete masks are the supplied garment asset's own coverage group.
+const bodyFaces=groups.body;
+const srcBody=compact(posed,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))));
+const components=[
+ {name:'human',kind:0,o:subd(srcBody)},
+ {name:'top',kind:1,o:subd(compact(topGar.v,topGar.f))},
+ {name:'briefs',kind:1,o:subd(compact(briefGar.v,briefGar.f))},
+ {name:'eyes',kind:2,o:subd(compact(eyes.v,eyes.f))}
+];
+if(hair)components.push({name:'hair',kind:3,o:compact(hair.v,hair.f)});
+// If official bun unavailable, add original swept scalp using actual body scalp topology and a restrained hair accessory.
+if(!hair){
+ const hs=bodyFaces.filter(f=>{let c=avg(f.map(i=>posed[i]));return c[1]>7.15||(c[1]>6.5&&c[2]<.10);});
+ let cap=compact(posed,hs);let ctr=[0,7.02,.36];cap.v=cap.v.map(q=>add(ctr,mul(sub(q,ctr),1.055)));
+ components.push({name:'scalp',kind:3,o:subd(cap)});
+ const vv=[],ff=[],nr=19,nc=44,cy=top+.22,cz=.13;
+ for(let j=0;j<=nr;j++)for(let i=0;i<nc;i++){let ph=j/nr*Math.PI,a=i/nc*Math.PI*2,rr=1+.075*Math.sin(5*a+3*ph)+.027*Math.cos(13*a-2*ph);vv.push([.35*rr*Math.sin(ph)*Math.cos(a),cy+.37*Math.cos(ph),cz+.33*rr*Math.sin(ph)*Math.sin(a)]);}
+ for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){let k=(i+1)%nc;ff.push([j*nc+i,j*nc+k,(j+1)*nc+k,(j+1)*nc+i]);}
+ components.push({name:'bun',kind:3,o:{v:vv,f:ff,hide:[]}});
+}
+const pos=[],idx=[],ks=[],parts=[];
+for(const {name,kind,o}of components){
+ const off=pos.length/3;for(const v of o.v){pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);}
+ let cnt=0;for(let j=0;j<o.f.length;j++){if(o.hide?.[j])continue;let f=o.f[j];for(let k=1;k<f.length-1;k++){idx.push(off+f[0],off+f[k],off+f[k+1]);cnt++;}}
+ parts.push({name,kind,vertices:o.v.length,triangles:cnt});
+}
+const normalAcc=Array.from({length:pos.length/3},()=>[0,0,0]),at=i=>pos.slice(i*3,i*3+3);let areas=[],sum=0;
+for(let t=0;t<idx.length;t+=3){let a=idx[t],b=idx[t+1],c=idx[t+2],n=cross(sub(at(b),at(a)),sub(at(c),at(a)));for(let i of [a,b,c])normalAcc[i]=add(normalAcc[i],n);sum+=Math.hypot(...n)*.5;areas.push(sum);}
+let norms=normalAcc.flatMap(unit);
+const qlo=[-.50,-.025,-.25],qhi=[.50,1.95,.40];
+const QP=new Uint16Array(pos.length),QN=new Int8Array(norms.length),QI=new Uint32Array(idx),MK=new Uint8Array(ks);
+for(let i=0;i<pos.length;i++){let c=i%3;QP[i]=Math.round(clamp((pos[i]-qlo[c])/(qhi[c]-qlo[c]),0,1)*65535);QN[i]=Math.round(clamp(norms[i],-1,1)*127);}
+const pack=a=>Buffer.from(a.buffer).toString('base64');const data={positions:pack(QP),normals:pack(QN),indices:pack(QI),materials:pack(MK),qlo,qhi,vertices:pos.length/3,triangles:idx.length/3};
+fs.writeFileSync('review-mesh.js','const REVIEW_MESH = '+JSON.stringify(data)+';\n');
+let seed=0x46454d33;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const N=84000,points=new Float32Array(N*8);
+for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(areas[m]<r)lo=m+1;else hi=m;}let k=lo*3,a=idx[k],b=idx[k+1],c=idx[k+2];let u=Math.sqrt(rng()),v=rng()*u,w=u-v;let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0; }
+fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
+const fmt=v=>[v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale];
+const landmarks={head:fmt(joint('head____head')),neck:fmt(joint('neck01____head')),chest:fmt(joint('spine01____head')),waist:fmt(joint('spine03____head')),pelvis:fmt(joint('pelvis.L____head'))};
+// If source skeleton naming varies, use exact known joint helper centers instead.
+function helper(g){return avg([...new Set(groups[g].flat())].map(i=>posed[i]));}
+landmarks.head=fmt(helper('joint-head'));landmarks.neck=fmt(helper('joint-neck'));landmarks.chest=fmt(helper('joint-spine-1'));landmarks.waist=fmt(helper('joint-spine-3'));landmarks.pelvis=fmt(helper('joint-pelvis'));
+for(const s of ['L','R']){
+ let l=s.toLowerCase(),k=s;
+ landmarks[k+'sh']=fmt(J[s].shoulder);landmarks[k+'el']=fmt(transform(J[s].elbow,'arm'+s));landmarks[k+'wr']=fmt(transform(joint('wrist.'+s+'____head'),'fore'+s));landmarks[k+'ha']=fmt(transform(joint('wrist.'+s+'____tail'),'fore'+s));landmarks[k+'hi']=fmt(J[s].hip);landmarks[k+'kn']=fmt(transform(joint('lowerleg01.'+s+'____head'),'leg'+s));landmarks[k+'an']=fmt(transform(J[s].ankle,'leg'+s));landmarks[k+'to']=fmt(transform(joint('foot.'+s+'____tail'),'foot'+s));
+}
+const meta={build:'F003',source:'MakeHuman official CC0 base + adult female target + source default weights; fitted CC0 modest garment assets',sourceVertices:V.length,bodyQuads:bodyFaces.length,maskedVertices:masked.size,parts,vertices:data.vertices,triangles:data.triangles,particles:N,bodyHeight:1.68,fullHeight:Math.max(...pos.filter((_,i)=>i%3===1)),landmarks,hairSource:hairFile||'original scalp derived from CC0 topology and separate bun accessory',pose:{arms:'36 deg adduction + elbow extension',legs:'8.8 deg adduction plus foot inverse to retain sole'}};
+fs.writeFileSync('geometry-meta.json',JSON.stringify(meta,null,2));fs.writeFileSync('landmarks.js','const STUDY_META = '+JSON.stringify(meta)+';\n');
+const stl=Buffer.alloc(84+idx.length/3*50);stl.write('F003 MakeHuman licensed clothed adult anatomy review',0,'ascii');stl.writeUInt32LE(idx.length/3,80);for(let t=0;t<idx.length/3;t++){let off=84+t*50,p=idx.slice(t*3,t*3+3).map(at),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));for(let q=0;q<3;q++)stl.writeFloatLE(n[q],off+q*4);for(let q=0;q<9;q++)stl.writeFloatLE(p[Math.floor(q/3)][q%3],off+12+q*4);}
+fs.writeFileSync('female-clothed-body.stl',stl);console.log(meta);
+
