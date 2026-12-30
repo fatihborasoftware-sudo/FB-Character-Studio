@@ -1,0 +1,50 @@
+{
+  "originalAssetsIdentical": true,
+  "shaderMorph": "bounded local forward 8mm, side 1.5mm",
+  "styles": {
+    "bun": {
+      "vertices": 64640,
+      "particles": 84000,
+      "originalError": 0,
+      "maxDisplacement": 0.008137720891870207,
+      "garmentAdvance": 0.007998339529653592,
+      "bodyAdvance": 0.007988252345199343,
+      "otherRegions": 0,
+      "particleAdvance": 0.008137025232392016,
+      "particleOtherRegions": 0
+    },
+    "bob": {
+      "vertices": 63015,
+      "particles": 84000,
+      "originalError": 0,
+      "maxDisplacement": 0.008137720891870207,
+      "garmentAdvance": 0.007998339529653592,
+      "bodyAdvance": 0.007988252345199343,
+      "otherRegions": 0,
+      "particleAdvance": 0.00811822077018319,
+      "particleOtherRegions": 0
+    },
+    "long": {
+      "vertices": 76538,
+      "particles": 84000,
+      "originalError": 0,
+      "maxDisplacement": 0.008137720891870207,
+      "garmentAdvance": 0.007998339529653592,
+      "bodyAdvance": 0.007988252345199343,
+      "otherRegions": 0,
+      "particleAdvance": 0.008137851826712204,
+      "particleOtherRegions": 0
+    },
+    "bangs": {
+      "vertices": 64175,
+      "particles": 84000,
+      "originalError": 0,
+      "maxDisplacement": 0.008137720891870207,
+      "garmentAdvance": 0.007998339529653592,
+      "bodyAdvance": 0.007988252345199343,
+      "otherRegions": 0,
+      "particleAdvance": 0.008126780891697638,
+      "particleOtherRegions": 0
+    }
+  }
+}

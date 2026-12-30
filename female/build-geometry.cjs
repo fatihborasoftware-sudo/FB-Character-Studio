@@ -20,6 +20,15 @@ const normalizeW=w=>{const a=w.map(x=>Math.max(0,Number.isFinite(x)?x:0)),n=a.re
 const sourceW=Array.from({length:V.length},()=>[0,0,0,0]);
 for(const [b,arr] of Object.entries(weights)){const i=desc(b,'head')?3:desc(b,'neck01')?2:desc(b,'spine01')?1:0;for(const [vi,w] of arr)sourceW[vi][i]+=w;}
 for(let i=0;i<sourceW.length;i++)sourceW[i]=normalizeW(sourceW[i]);
+const walkN=16,zero=()=>Array(walkN).fill(0),rigidHead=()=>{let w=zero();w[3]=1;return w;};
+const normalizeWalk=w=>{const a=w.map(x=>Math.max(0,Number.isFinite(x)?x:0)),n=a.reduce((s,x)=>s+x,0);if(n)return a.map(x=>x/n);const v=zero();v[0]=1;return v;};
+const sourceWalk=Array.from({length:V.length},zero);
+function walkBone(b){for(const [i,side] of [[14,'L'],[15,'R']])if([1,2,3,4,5].some(n=>desc(b,'toe'+n+'-1.'+side)))return i;if(desc(b,'head'))return 3;if(desc(b,'neck01'))return 2;
+for(const [j,side] of [[4,'L'],[7,'R']]){if(desc(b,'foot.'+side))return j+2;if(desc(b,'lowerleg01.'+side))return j+1;if(desc(b,'upperleg01.'+side))return j;}
+for(const [j,side] of [[10,'L'],[12,'R']]){if(desc(b,'lowerarm01.'+side))return j+1;if(desc(b,'upperarm01.'+side))return j;}
+return desc(b,'spine01')?1:0;}
+for(const [b,arr] of Object.entries(weights)){const i=walkBone(b);for(const [vi,w]of arr)sourceWalk[vi][i]+=w;}
+for(let i=0;i<sourceWalk.length;i++)sourceWalk[i]=normalizeWalk(sourceWalk[i]);
 const cat={};for(const b of Object.keys(weights)){
  let k='body';for(const s of ['L','R']){
   if(desc(b,'lowerarm01.'+s))k='fore'+s;
@@ -67,7 +76,8 @@ function fit(f){
  let o=obj(objName);if(map.length!==o.verts.length)throw Error('Asset map size '+f+' '+map.length+'/'+o.verts.length);
  let fitted=map.map(m=>{let v=[0,0,0];for(let k=0;k<m.i.length;k++)v=add(v,mul(posed[m.i[k]],m.w[k]));return add(v,m.d.map((x,i)=>x*sc[i]));});
  const w=map.map(m=>normalizeW(m.i.reduce((a,i,k)=>add(a,mul(sourceW[i],m.w[k])),[0,0,0,0])));
- return{v:fitted,f:o.faces.map(x=>x.ids),uvs:o.uvs,uvFaces:o.faces.map(x=>x.uv),name:f,w};
+ const walkW=map.map(m=>normalizeWalk(m.i.reduce((a,i,k)=>add(a,mul(sourceWalk[i],m.w[k])),zero())));
+ return{v:fitted,f:o.faces.map(x=>x.ids),uvs:o.uvs,uvFaces:o.faces.map(x=>x.uv),name:f,w,walkW};
 }
 const topGar=fit('wolgade_female_top_01.mhclo'),briefGar=fit('wolgade_female_panties_01.mhclo'),eyes=fit('low-poly.mhclo');
 // Fit the underwear surface outward only; never alter the approved body or eyes.
@@ -133,10 +143,11 @@ const wParts={
  top:subd(compact(topGar.w,topGar.f)).v,
  briefs:subd(compact(briefGar.w,briefGar.f)).v
 };
-const skin=[];
+const walkParts={human:subd(compact(sourceWalk,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))))).v,top:subd(compact(topGar.walkW,topGar.f)).v,briefs:subd(compact(briefGar.walkW,briefGar.f)).v};
+const skin=[],walk=[];
 const pos=[],idx=[],ks=[],uvs=[],parts=[];
 for(const {name,kind,o}of components){
- const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);const w=kind===2||kind===3?[0,0,0,1]:normalizeW(wParts[name][j]);skin.push(...w);}
+ const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);const w=kind===2||kind===3?[0,0,0,1]:normalizeW(wParts[name][j]);skin.push(...w);walk.push(...(kind===2||kind===3?rigidHead():normalizeWalk(walkParts[name][j])));}
  let cnt=0;for(let j=0;j<o.f.length;j++){if(o.hide?.[j])continue;let f=o.f[j];for(let k=1;k<f.length-1;k++){idx.push(off+f[0],off+f[k],off+f[k+1]);cnt++;}}
  parts.push({name,kind,vertices:o.v.length,triangles:cnt});
 }
@@ -149,11 +160,11 @@ for(let i=0;i<pos.length;i++){let c=i%3;QP[i]=Math.round(clamp((pos[i]-qlo[c])/(
 const pack=a=>Buffer.from(a.buffer).toString('base64');const data={positions:pack(QP),normals:pack(QN),indices:pack(QI),materials:pack(MK),uvs:pack(UV),qlo,qhi,vertices:pos.length/3,triangles:idx.length/3};
 fs.writeFileSync('review-mesh.js','const REVIEW_MESH = '+JSON.stringify(data)+';\n');
 let seed=0x46454d33;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const N=84000,points=new Float32Array(N*8),pskin=new Float32Array(N*4),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
+const N=84000,points=new Float32Array(N*8),pskin=new Float32Array(N*4),pwalk=new Float32Array(N*16),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
 for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(areas[m]<r)lo=m+1;else hi=m;}let k=lo*3,a=idx[k],b=idx[k+1],c=idx[k+2];let u=Math.sqrt(rng()),v=rng()*u,w=u-v;
  if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));const coverage=clamp((alpha[py*1024+px]/255-.23)/.17,0,1);if(rng()>coverage){j--;continue;}}
  let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0;
- const ws=normalizeW([0,1,2,3].map(q=>skin[a*4+q]*(1-u)+skin[b*4+q]*v+skin[c*4+q]*w));for(let q=0;q<4;q++)pskin[j*4+q]=ws[q];
+ const ws=normalizeW([0,1,2,3].map(q=>skin[a*4+q]*(1-u)+skin[b*4+q]*v+skin[c*4+q]*w));for(let q=0;q<4;q++)pskin[j*4+q]=ws[q];const ww=normalizeWalk(Array.from({length:16},(_,q)=>walk[a*16+q]*(1-u)+walk[b*16+q]*v+walk[c*16+q]*w));for(let q=0;q<16;q++)pwalk[j*16+q]=ww[q];
  }
 fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
 function quantWeights(w){const out=new Uint8Array(w.length);for(let i=0;i<w.length;i+=4){const a=normalizeW(Array.from(w.slice(i,i+4))),q=a.map(x=>Math.floor(x*255)),order=a.map((x,j)=>[x*255-q[j],j]).sort((x,y)=>y[0]-x[0]);let miss=255-q.reduce((t,x)=>t+x,0);for(let k=0;k<miss;k++)q[order[k][1]]++;out.set(q,i);}return out;}
@@ -175,6 +186,17 @@ for(const s of ['L','R']){
  landmarks[k+'sh']=fmt(J[s].shoulder);landmarks[k+'el']=fmt(transform(J[s].elbow,'arm'+s));landmarks[k+'wr']=fmt(transform(joint('wrist.'+s+'____head'),'fore'+s));landmarks[k+'ha']=fmt(transform(joint('wrist.'+s+'____tail'),'fore'+s));landmarks[k+'hi']=fmt(J[s].hip);landmarks[k+'kn']=fmt(transform(joint('lowerleg01.'+s+'____head'),'leg'+s));landmarks[k+'an']=fmt(transform(J[s].ankle,'leg'+s));landmarks[k+'to']=fmt(transform(joint('foot.'+s+'____tail'),'foot'+s));
 }
 const meta={build:'F005-PUBLIC',source:'MakeHuman official CC0 base + adult female target + source default weights; fitted CC0 modest garment assets',sourceVertices:V.length,bodyQuads:bodyFaces.length,maskedVertices:masked.size,parts,vertices:data.vertices,triangles:data.triangles,particles:N,bodyHeight:1.68,fullHeight:Math.max(...pos.filter((_,i)=>i%3===1)),landmarks,hairSource:hairFile||'original scalp derived from CC0 topology and separate bun accessory',pose:{arms:'36 deg adduction + elbow extension',legs:'8.8 deg adduction plus foot inverse to retain sole'}};
+function quantWalk(w){const out=new Uint8Array(w.length);for(let i=0;i<w.length;i+=16){const a=normalizeWalk(Array.from(w.slice(i,i+16))),q=a.map(x=>Math.floor(x*255)),order=a.map((x,j)=>[x*255-q[j],j]).sort((x,y)=>y[0]-x[0]);let miss=255-q.reduce((t,x)=>t+x,0);for(let k=0;k<miss;k++)q[order[k][1]]++;out.set(q,i);}return out;}
+const wv16=quantWalk(walk),wp16=quantWalk(pwalk);
+const soles={};
+for(const [side,bone,toeBone] of [['L',6,14],['R',9,15]]){
+ const ankle=landmarks[side+'an'],toePivot=fmt(avg([1,2,3,4,5].map(n=>transform(joint('toe'+n+'-1.'+side+'____head'),'foot'+side))));
+ const toeTip=fmt(avg([1,2,3,4,5].map(n=>transform(joint('toe'+n+'-'+(n===1?2:3)+'.'+side+'____tail'),'foot'+side))));const samples=[];for(let i=0;i<ks.length;i++){const total=wv16[i*16+bone]+wv16[i*16+toeBone];if(ks[i]===0&&total>245&&pos[i*3+1]<.13)samples.push([pos[i*3+1]-ankle[1],pos[i*3+2]-ankle[2],wv16[i*16+toeBone]/total]);}
+ if(!samples.length)throw Error('No sole source vertices');
+ soles[side]={sampleCount:samples.length,toePivot,toeTip,toeRelative:[toePivot[1]-ankle[1],toePivot[2]-ankle[2]],samples};
+}
+const walkData={vertexWeights:pack(wv16),particleWeights:pack(wp16),vertices:pos.length/3,particles:N,joints:landmarks,soles,order:['root','chest','neck','head','Lthigh','Lshin','Lfoot','Rthigh','Rshin','Rfoot','Lupperarm','Lforearm','Rupperarm','Rforearm','Ltoe','Rtoe']};
+fs.writeFileSync('walk-rig-data.json',JSON.stringify(walkData));
 fs.writeFileSync('geometry-meta.json',JSON.stringify(meta,null,2));fs.writeFileSync('landmarks.js','const STUDY_META = '+JSON.stringify(meta)+';\n');
 const stl=Buffer.alloc(84+idx.length/3*50);stl.write('F005 PUBLIC MakeHuman licensed clothed adult anatomy review',0,'ascii');stl.writeUInt32LE(idx.length/3,80);for(let t=0;t<idx.length/3;t++){let off=84+t*50,p=idx.slice(t*3,t*3+3).map(at),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));for(let q=0;q<3;q++)stl.writeFloatLE(n[q],off+q*4);for(let q=0;q<9;q++)stl.writeFloatLE(p[Math.floor(q/3)][q%3],off+12+q*4);}
 fs.writeFileSync('female-clothed-body.stl',stl);console.log(meta);

@@ -14,3 +14,9 @@ F005 hair-only additions: 04saken's o4saken_long01_nrm.png from the same officia
 F006 motion proof uses the already-included MakeHuman CC0 official adult default.mhskel and default_weights.mhw, aggregated into root/chest/neck/head influences on the baked approved neutral mesh. Original GPU skinning, animation, QA and source-derived weight processing code MIT; source and existing hair asset licenses/attribution unchanged. No new third-party assets or MakeHuman application code imported.
 
 F007 adds original MIT code for localized 3D breathing displacement, morph normals, controls and verification. Existing MakeHuman CC0 weights, adult anatomy/garments, CC BY 4.0 hair and prior attribution unchanged. No new external asset.
+
+F008 original walk-engine.js, GPU deformation and QA code MIT. Official MakeHuman CC0 adult skeleton/weights already included; additional 14-joint aggregate and source-sole clearance data derive only from existing source and approved rest mesh. No new external asset. Existing garment and hairstyle asset credits/licenses unchanged.
+
+F009 adds no new upstream assets. The separate toe-chain aggregates and foot pivots are derived from the already-included official MakeHuman CC0 rig joint data and weights. The contact and deformation code is original MIT; existing third-party licenses and credits unchanged.
+
+F010 optional rest-space fitting variation is original MIT code; no added third-party assets. Existing CC0 and CC BY 4.0 attribution remains unchanged.
