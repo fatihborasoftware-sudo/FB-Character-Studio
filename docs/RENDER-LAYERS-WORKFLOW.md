@@ -10,3 +10,5 @@ Shared state: source geometry, motion and rig data, hair, body-fit, camera angle
 F017: all layers use actual F016 stairs, F015 gait, F014 diaphragm, F013 relaxed hands. Keep canonical three-column vertical framing in single view (horizontal frustum only expands).
 
 F018: Natural hip movement joins shared gait, same phase/positions across all five layers. Verify neutral graphite round-trip exact, paused natural and original gait comparison, second tread and selectors; no material changes.
+
+F019 upper-body coordination: verify the same paused torso motion against the original gait, and preserve neutral layer round-trip and all lower-body transforms.

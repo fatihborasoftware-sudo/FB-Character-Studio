@@ -53,9 +53,20 @@ function sample(time,data,natural=true){
  const pelvis=pelvisParameters(p,natural),sway=pelvis.x,rootY=pelvisY(p,data,natural);
  const shift=new T.Vector3(sway,rootY,0);
  mat[0].copy(pelvisMatrix(p,lm,rootY,natural));
- mat[1].copy(mat[0]).multiply(pivot(v(lm.chest),[.32*R*Math.sin(4*Math.PI*p),(1.35*Math.cos(2*Math.PI*p)-1.15*pelvis.yaw)*R,(.35*Math.sin(2*Math.PI*p)-.85*pelvis.roll)*R]));
- mat[2].copy(mat[1]).multiply(pivot(v(lm.neck),[-.2*R,-.6*R*Math.cos(2*Math.PI*p),0]));
- mat[3].copy(mat[2]).multiply(pivot(v(lm.head),[0,-1.0*R*Math.cos(2*Math.PI*p),0]));
+ if(natural){
+  // A small, source-weighted rib cage counterrotation opposing pelvic yaw/roll.
+  // Compensate through the neck, then stabilize the head's world orientation
+  // using an actual local quaternion around its source joint, never scaling.
+  const wave=2*Math.PI*p,cy=Math.cos(wave),sy=Math.sin(wave),pitch=.72*Math.sin(2*wave),chestYaw=4.15*cy,chestRoll=-1.05*sy;
+  mat[1].copy(mat[0]).multiply(pivot(v(lm.chest),[pitch*R,(chestYaw-pelvis.yaw)*R,(chestRoll-pelvis.roll)*R]));
+  mat[2].copy(mat[1]).multiply(pivot(v(lm.neck),[-.58*pitch*R,-.58*chestYaw*R,-.58*chestRoll*R]));
+  const target=new T.Quaternion().setFromEuler(new T.Euler(.18*Math.sin(2*wave)*R,.38*cy*R,.18*sy*R,'YXZ')),parent=new T.Quaternion().setFromRotationMatrix(mat[2]),local=parent.invert().multiply(target),h=v(lm.head);
+  mat[3].copy(mat[2]).multiply(translation(h)).multiply(new T.Matrix4().makeRotationFromQuaternion(local)).multiply(translation(h.clone().negate()));
+ }else{
+  mat[1].copy(mat[0]).multiply(pivot(v(lm.chest),[.32*R*Math.sin(4*Math.PI*p),(1.35*Math.cos(2*Math.PI*p)-1.15*pelvis.yaw)*R,(.35*Math.sin(2*Math.PI*p)-.85*pelvis.roll)*R]));
+  mat[2].copy(mat[1]).multiply(pivot(v(lm.neck),[-.2*R,-.6*R*Math.cos(2*Math.PI*p),0]));
+  mat[3].copy(mat[2]).multiply(pivot(v(lm.head),[0,-1.0*R*Math.cos(2*Math.PI*p),0]));
+ }
  for(const [side,i,phase] of [['L',4,p],['R',7,mod(p+.5)]]){
   const a=v(lm[side+'hi']),b=v(lm[side+'kn']),c=v(lm[side+'an']),H=a.clone().applyMatrix4(mat[0]);
   const t=track(phase,data.soles[side]),A=new T.Vector3(c.x,t.y,c.z+t.z),sol=solve(a,b,c,H,A),K=sol.knee;
@@ -64,7 +75,7 @@ function sample(time,data,natural=true){
  }
  for(const [side,i,phase] of [['L',10,p],['R',12,mod(p+.5)]]){
   const q=Math.cos(2*Math.PI*phase),swing=13.5*q*R,elbow=(-5-3.0*(1-q))*R;
-  mat[i].copy(mat[1]).multiply(pivot(v(lm[side+'sh']),[swing,0,natural?(side==="L"?1:-1)*4.4*R:0]));mat[i+1].copy(mat[i]).multiply(pivot(v(lm[side+'el']),[elbow,0,0]));
+  mat[i].copy(mat[1]).multiply(pivot(v(lm[side+'sh']),[swing,0,natural?(side==="L"?1:-1)*5.3*R:0]));mat[i+1].copy(mat[i]).multiply(pivot(v(lm[side+'el']),[elbow,0,0]));
   joints[side+'sh']=v(lm[side+'sh']).applyMatrix4(mat[i]);joints[side+'el']=v(lm[side+'el']).applyMatrix4(mat[i]);joints[side+'wr']=v(lm[side+'wr']).applyMatrix4(mat[i+1]);joints[side+'ha']=v(lm[side+'ha']).applyMatrix4(mat[i+1]);
  }
  for(const [k,i] of [['head',3],['neck',2],['chest',1],['waist',0],['pelvis',0]])joints[k]=v(lm[k]).applyMatrix4(mat[i]);

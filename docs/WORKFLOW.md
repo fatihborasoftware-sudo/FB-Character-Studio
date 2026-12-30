@@ -51,3 +51,6 @@ F017 merges localized color and realistic render UI/material patches from the is
 
 ## F018 natural hip motion
 User asked for human-like pelvic sway. Put 2.1cm lateral transfer toward stance leg, 3.4-degree axial turn and 2.1-degree hip roll at actual shared pelvis pivot; solve rotated hip points against unchanged weighted heel/toe targets. Compensate torso counterrotation to keep shoulders/head calm. Preserve smooth 7mm root rise envelope, avoid whole-body image/camera movement. Check real hand/thigh surfaces throughout gait: initial/prior pose could penetrate; gentle 4.4-degree source-weighted arm abduction in Natural gait avoids those intersections, Original gait is unchanged for comparison. Use shared motion across all five visual layers, stairs unaffected. Keep gait selector optional and compare at identical frozen phase.
+
+## F019 - Upper-body coordination
+Use shared source chest rotation with natural gait pelvis/legs held unchanged. Neck partially compensates; quaternion head stabilization preserves orientation. Keep body proportions and garment fit constant, verify both hand poses and foot contact. Preserve Original historical gait. Rebuild and verify source, generated HTML, hub, MD and checksums together.

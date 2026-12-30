@@ -9,3 +9,5 @@ A new visual style must not alter approved older layer output. Motion/anatomy up
 F016 adds true stair geometry and ascent state. All current construction/graphite/hologram share fixed stairs and exact pose. F017 integrates Color Study and Realistic Studio using the same stair groups and shared animation state. Vertical framing is computed from canonical three-column aspect even in single viewport; only horizontal projection expands. See RENDER-LAYERS-WORKFLOW.md.
 
 F018 natural pelvic sway propagates across all five integrated visual levels from one shared WalkEngine root and weighted pose. Same paused phase and pelvis diagnostic confirmed across layers, staircase pose unchanged. No visual-only reshaping of anatomy.
+
+F019 - source-weighted torso motion is shared by all five layers; no duplicated geometry or layer-specific pose. Original gait remains preserved.

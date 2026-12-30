@@ -34,3 +34,5 @@ F016 stair engine, physical box treads and contact verifier are original MIT cod
 F017 adds only original MIT UI/material shader code, no new external assets, skin photos or private reference materials. Earlier verified MakeHuman CC0 and credited hair textures and mesh licenses unchanged.
 
 F018 original MIT gait timing/rotation and geometry clearance verifier; no new third-party assets.
+
+F019 changes original animation code and documentation only (MIT); existing licensed geometry, textures and credits unchanged.

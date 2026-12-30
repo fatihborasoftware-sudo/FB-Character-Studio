@@ -1,0 +1,167 @@
+{
+  "priorAssetsIdentical": true,
+  "upperBody": {
+    "oldChestYaw": {
+      "min": -1.86,
+      "max": 1.86,
+      "range": 3.72,
+      "peakVelocity": 7.873975242158898,
+      "maxAcceleration": 31.938145363223924
+    },
+    "chestYaw": {
+      "min": -4.150000000000001,
+      "max": 4.150000000000001,
+      "range": 8.300000000000002,
+      "peakVelocity": 17.58189542788855,
+      "maxAcceleration": 71.1535406158248
+    },
+    "chestPitch": {
+      "min": -0.5814961394851462,
+      "max": 0.5814961394851462,
+      "range": 1.1629922789702924,
+      "peakVelocity": 4.874650389405767,
+      "maxAcceleration": 40.80783136878985
+    },
+    "chestRoll": {
+      "min": -1.05,
+      "max": 1.05,
+      "range": 2.1,
+      "peakVelocity": 4.474128646870155,
+      "maxAcceleration": 17.797894144742088
+    },
+    "headYaw": {
+      "min": -0.38000000000000006,
+      "max": 0.38000000000000006,
+      "range": 0.7600000000000001,
+      "peakVelocity": 1.5916239111351669,
+      "maxAcceleration": 6.667222364775682
+    },
+    "headPitch": {
+      "min": -0.17996052302547227,
+      "max": 0.17996052302547227,
+      "range": 0.35992104605094455,
+      "peakVelocity": 1.5075235342512303,
+      "maxAcceleration": 12.628476335336813
+    },
+    "headRoll": {
+      "min": -0.17999999999999997,
+      "max": 0.17999999999999997,
+      "range": 0.35999999999999993,
+      "peakVelocity": 0.7539271158008737,
+      "maxAcceleration": 3.158157962239727
+    },
+    "shoulderZDiff": {
+      "min": -0.023510197997716253,
+      "max": 0.023510197997716253,
+      "range": 0.04702039599543251,
+      "peakVelocity": 0.10017935272662419,
+      "maxAcceleration": 0.39822554583013314
+    },
+    "shoulderYDiff": {
+      "min": -0.0059532344213906185,
+      "max": 0.0059532344213906185,
+      "range": 0.011906468842781237,
+      "peakVelocity": 0.025368594781616238,
+      "maxAcceleration": 0.10094122159465257
+    },
+    "oldShoulderZDiff": {
+      "min": -0.010544467567096927,
+      "max": 0.010544467567096927,
+      "range": 0.021088935134193854,
+      "peakVelocity": 0.04451983209039171,
+      "maxAcceleration": 0.18203896106516737
+    },
+    "lowerMatrixMaxError": 0
+  },
+  "originalMatricesMaxError": 0,
+  "stanceAnkleTargetMaxDifference": 0,
+  "pelvisX": {
+    "min": -0.021,
+    "max": 0.021,
+    "range": 0.042,
+    "peakVelocity": 0.08795816351010174,
+    "maxAcceleration": 0.36845176225958065
+  },
+  "pelvisYawDegrees": {
+    "min": -3.4,
+    "max": 3.4,
+    "range": 6.8,
+    "peakVelocity": 14.240845520683054,
+    "maxAcceleration": 59.6540948420099
+  },
+  "pelvisRollDegrees": {
+    "min": -2.1,
+    "max": 2.1,
+    "range": 4.2,
+    "peakVelocity": 8.795816351010174,
+    "maxAcceleration": 36.845176225952514
+  },
+  "rootY": {
+    "min": -0.021183448293527765,
+    "max": -0.014184983509203846,
+    "range": 0.006998464784323919,
+    "peakVelocity": 0.029312957610440338,
+    "maxAcceleration": 0.2455537065204627
+  },
+  "maxReachError": 0,
+  "minKneeForward": 0.03691227774605627,
+  "stance": [
+    {
+      "phase": 0.25,
+      "pelvisX": 0.021,
+      "stance": "L",
+      "hipL": [
+        0.12113972859817451,
+        0.8502830899928112,
+        -0.008040113680190638
+      ],
+      "hipR": [
+        -0.07828411579361615,
+        0.8429705495821432,
+        -0.008040113680190638
+      ]
+    },
+    {
+      "phase": 0.75,
+      "pelvisX": -0.021,
+      "stance": "R",
+      "hipL": [
+        0.07828411579361615,
+        0.8429705495821432,
+        -0.00804011368019064
+      ],
+      "hipR": [
+        -0.12113972859817451,
+        0.8502830899928112,
+        -0.008040113680190638
+      ]
+    }
+  ],
+  "hipHeightDifference": [
+    0.007312540410667978,
+    -0.007312540410667978
+  ],
+  "handThighSampleCountPerPose": 2724,
+  "handThigh25PhaseRay": {
+    "oldRelaxed": {
+      "count": 36952,
+      "negative": 0,
+      "min": 0.009876397626443822
+    },
+    "newRelaxed": {
+      "count": 35470,
+      "negative": 0,
+      "min": 0.009176375515855595
+    },
+    "oldOriginal": {
+      "count": 36031,
+      "negative": 0,
+      "min": 0.0007132531519455643
+    },
+    "newOriginal": {
+      "count": 34581,
+      "negative": 0,
+      "min": 0.0017950215219812438
+    }
+  }
+}
