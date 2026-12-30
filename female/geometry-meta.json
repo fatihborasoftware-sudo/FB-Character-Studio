@@ -1,5 +1,5 @@
 {
-  "build": "F003",
+  "build": "F004-PUBLIC",
   "source": "MakeHuman official CC0 base + adult female target + source default weights; fitted CC0 modest garment assets",
   "sourceVertices": 19158,
   "bodyQuads": 13378,
@@ -38,15 +38,15 @@
     {
       "name": "bun",
       "kind": 3,
-      "vertices": 880,
-      "triangles": 1672
+      "vertices": 1920,
+      "triangles": 3712
     }
   ],
-  "vertices": 63600,
-  "triangles": 122592,
+  "vertices": 64640,
+  "triangles": 124632,
   "particles": 84000,
   "bodyHeight": 1.68,
-  "fullHeight": 1.741666130273805,
+  "fullHeight": 1.7385305643276794,
   "landmarks": {
     "head": [
       -1.8131132857392236e-19,

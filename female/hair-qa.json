@@ -1,0 +1,34 @@
+{
+  "baseVerts": 61505,
+  "baseTris": 118648,
+  "shared": {
+    "positions": "edef7894740daebbe8a5214f7673627bd2936e02c4819062198c9adb3401d11a",
+    "normals": "55db31940ed31f47e096a19cc305954b8b297260762f4824d947988e956b19ea",
+    "materials": "d3f5f489c0b81224171634381a8383b461c3b61eda07465b52c98603729b72ec",
+    "indices": "81c5478661190dfa348fad99bcbe38d65729acbe3bb71c93ef1cd6fc7e78ba7d",
+    "uvs": "28c9efe5fa790996a10294a57bb5c38baf65a3fe5f30d8d08333be337a2cebfb"
+  },
+  "variants": {
+    "bob": {
+      "label": "Blunt bob",
+      "vertices": 63015,
+      "triangles": 121506,
+      "fullHeight": 1.680630822668258,
+      "hairSource": "toigo_blunt_bob.mhclo"
+    },
+    "long": {
+      "label": "Long hair",
+      "vertices": 76538,
+      "triangles": 131916,
+      "fullHeight": 1.7273470809048364,
+      "hairSource": "o4saken_long01.mhclo"
+    },
+    "bangs": {
+      "label": "Inverted bob with bangs",
+      "vertices": 64175,
+      "triangles": 123644,
+      "fullHeight": 1.6868543383786458,
+      "hairSource": "toigo_inverted_bob_with_bangs.mhclo"
+    }
+  }
+}

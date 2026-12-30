@@ -1,0 +1,94 @@
+{
+  "sameLandmarks": true,
+  "bodyHeight": 1.68,
+  "parts": {
+    "human": {
+      "positions": {
+        "before": "08da4d68b7f7389b361af431f78164de33208b8bc2b53412939420b553444995",
+        "after": "08da4d68b7f7389b361af431f78164de33208b8bc2b53412939420b553444995",
+        "unchanged": true
+      },
+      "normals": {
+        "before": "a2f5a4f6441694dd89e512c4c4d7d407459efce292a2b35692dcd5bcc31f0328",
+        "after": "a2f5a4f6441694dd89e512c4c4d7d407459efce292a2b35692dcd5bcc31f0328",
+        "unchanged": true
+      },
+      "materials": {
+        "before": "a8d0820fed68da938b1ec7dc4540cd62ba3878c5a46b72dbc888017a84572b65",
+        "after": "a8d0820fed68da938b1ec7dc4540cd62ba3878c5a46b72dbc888017a84572b65",
+        "unchanged": true
+      },
+      "indices": {
+        "before": "6682d55a1832aafb1dd9d3af0ecd40e8be4c4d0dc294077267e7932966075dfa",
+        "after": "6682d55a1832aafb1dd9d3af0ecd40e8be4c4d0dc294077267e7932966075dfa",
+        "unchanged": true
+      }
+    },
+    "top": {
+      "positions": {
+        "before": "f9501a4e72fc7f9e288ba8f7fd6aa33bb9fce61d0ec8e14fd1a9e3f42575c941",
+        "after": "f9501a4e72fc7f9e288ba8f7fd6aa33bb9fce61d0ec8e14fd1a9e3f42575c941",
+        "unchanged": true
+      },
+      "normals": {
+        "before": "f7f3e354b92a6996500703b662714b8e417f18686e30c07f4a56d13fa1b6f4b5",
+        "after": "f7f3e354b92a6996500703b662714b8e417f18686e30c07f4a56d13fa1b6f4b5",
+        "unchanged": true
+      },
+      "materials": {
+        "before": "a4adfee184daf5f3cf2dd470f7e57af835f6282991a7d8ca7d8943cd65d417c6",
+        "after": "a4adfee184daf5f3cf2dd470f7e57af835f6282991a7d8ca7d8943cd65d417c6",
+        "unchanged": true
+      },
+      "indices": {
+        "before": "1de4396a6f92a45321468c4bd6eacfd8c3b2e2420d7404cb90276d8e3290a53b",
+        "after": "1de4396a6f92a45321468c4bd6eacfd8c3b2e2420d7404cb90276d8e3290a53b",
+        "unchanged": true
+      }
+    },
+    "briefs": {
+      "positions": {
+        "before": "d13f09b149ae60a6e50d3563480bfb04db6d0e6fccf2d8020d67ae32b2a5c246",
+        "after": "d4fcbc929c6df7fe568e0f638fed06ca65c5e0c7eedcaa3b80a5d754da8b45c3",
+        "unchanged": false
+      },
+      "normals": {
+        "before": "6a32c7b362036b69d3e91e935d9c9f1a2ea869e6933cec02b56cee7fd8b1ff53",
+        "after": "e9b4955c33184efc292c3047b6a02569f81ff51a70a8e89f9284445213a9a6b1",
+        "unchanged": false
+      },
+      "materials": {
+        "before": "4e872f6544de28c7364af7b6763b9cf73e5f878c5fc2adada12548efd3090ef8",
+        "after": "4e872f6544de28c7364af7b6763b9cf73e5f878c5fc2adada12548efd3090ef8",
+        "unchanged": true
+      },
+      "indices": {
+        "before": "edca9bc12eee02e5bcbfba10bb5b325b96469bc7eba88b2dbad2c3478909eec4",
+        "after": "edca9bc12eee02e5bcbfba10bb5b325b96469bc7eba88b2dbad2c3478909eec4",
+        "unchanged": true
+      }
+    },
+    "eyes": {
+      "positions": {
+        "before": "7a5201d5cb852016b5ff8df18467a8d972ff5b07f5f24475f28b7e804893439d",
+        "after": "7a5201d5cb852016b5ff8df18467a8d972ff5b07f5f24475f28b7e804893439d",
+        "unchanged": true
+      },
+      "normals": {
+        "before": "5db74193499f2d3e603b1c86b2d94068a52238fe653d0a7729a98784a0e9c927",
+        "after": "5db74193499f2d3e603b1c86b2d94068a52238fe653d0a7729a98784a0e9c927",
+        "unchanged": true
+      },
+      "materials": {
+        "before": "8f04669ac7ea98685a01cd96e56eef9968dabe3fafe34c98e051467b1fbb4fbf",
+        "after": "8f04669ac7ea98685a01cd96e56eef9968dabe3fafe34c98e051467b1fbb4fbf",
+        "unchanged": true
+      },
+      "indices": {
+        "before": "e77bd993ba9bda29adf3bc682566e49a98fdc592797cf292852188ef4962802b",
+        "after": "e77bd993ba9bda29adf3bc682566e49a98fdc592797cf292852188ef4962802b",
+        "unchanged": true
+      }
+    }
+  }
+}
