@@ -1,0 +1,66 @@
+{
+  "neutralSourceFilesByteIdentical": true,
+  "joints": {
+    "chest": [
+      0,
+      1.2709915520441206,
+      -0.01311711754129249
+    ],
+    "neck": [
+      0,
+      1.421807048109523,
+      -0.02735258693670314
+    ],
+    "head": [
+      0,
+      1.5386016536594616,
+      0.016435591500942183
+    ]
+  },
+  "styles": {
+    "bun": {
+      "vertexCount": 64640,
+      "particleCount": 84000,
+      "neutralMaxError": 2.238801616996866e-16,
+      "footMaxMotion": 0,
+      "lowerMaxMotion": 0,
+      "headMaxMotion": 0.023094198452733812,
+      "upperMaxMotion": 0.00391510639163935,
+      "particleFootMaxMotion": 0,
+      "allWeightSums255": true
+    },
+    "bob": {
+      "vertexCount": 63015,
+      "particleCount": 84000,
+      "neutralMaxError": 2.238801616996866e-16,
+      "footMaxMotion": 0,
+      "lowerMaxMotion": 0,
+      "headMaxMotion": 0.023094198452733812,
+      "upperMaxMotion": 0.019895737172391365,
+      "particleFootMaxMotion": 0,
+      "allWeightSums255": true
+    },
+    "long": {
+      "vertexCount": 76538,
+      "particleCount": 84000,
+      "neutralMaxError": 2.238801616996866e-16,
+      "footMaxMotion": 0,
+      "lowerMaxMotion": 0,
+      "headMaxMotion": 0.02866963480042383,
+      "upperMaxMotion": 0.03261810208387721,
+      "particleFootMaxMotion": 0,
+      "allWeightSums255": true
+    },
+    "bangs": {
+      "vertexCount": 64175,
+      "particleCount": 84000,
+      "neutralMaxError": 2.238801616996866e-16,
+      "footMaxMotion": 0,
+      "lowerMaxMotion": 0,
+      "headMaxMotion": 0.023094198452733812,
+      "upperMaxMotion": 0.024451244644989864,
+      "particleFootMaxMotion": 0,
+      "allWeightSums255": true
+    }
+  }
+}

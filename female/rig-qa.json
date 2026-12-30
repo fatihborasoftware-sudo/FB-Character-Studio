@@ -1,0 +1,26 @@
+{
+  "vertices": 64640,
+  "particles": 84000,
+  "movingVertices": 46035,
+  "footVertices": 8736,
+  "lowerNonRoot": 0,
+  "joints": {
+    "chest": [
+      0,
+      1.2709915520441206,
+      -0.01311711754129249
+    ],
+    "neck": [
+      0,
+      1.421807048109523,
+      -0.02735258693670314
+    ],
+    "head": [
+      0,
+      1.5386016536594616,
+      0.016435591500942183
+    ]
+  },
+  "normalized": true,
+  "source": "MakeHuman official aggregate source weights; garment barycentric mapping, bound after posed neutral mesh; hair/eyes rigid head"
+}

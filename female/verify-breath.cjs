@@ -1,0 +1,23 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),THREE=require('./three.min.js');
+const prior=process.argv[2];if(!prior)throw Error('pass F006 female directory');
+const read=s=>Buffer.from(s,'base64'),sha=b=>crypto.createHash('sha256').update(b).digest('hex'),j=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^const \w+ = /,'').replace(/;\s*$/,''));
+for(const f of ['review-mesh.js','particles.js','styles.js','motion-data.js','geometry-meta.json','landmarks.js','female-clothed-body.stl','rig-data.json','rig-qa.json'])if(sha(fs.readFileSync(f))!==sha(fs.readFileSync(path.join(prior,f))))throw Error('F006 asset differs '+f);
+const m=j('review-mesh.js'),styles=j('styles.js'),motion=j('motion-data.js'),pv=motion.base.joints,base=m;
+const clamp=x=>Math.max(0,Math.min(1,x)),sm=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t);},ga=(x,w)=>Math.exp(-Math.pow(x/w,2));
+function shape(p,w,b){if(b<=.00001)return p.slice();let [x,y,z]=p,torso=(1-sm(.137,.199,Math.abs(x)))*sm(.94,1.01,y)*(1-sm(1.34,1.425,y))*(1-sm(.2,.65,w[3]/255));let ribs=ga(y-1.223,.105),abd=ga(y-1.063,.073);return[x+b*torso*x*(.064*ribs+.020*abd),y+b*torso*.004*ribs,z+b*torso*(z+.025)*(.145*ribs+.050*abd)];}
+const bones=Array.from({length:4},()=>new THREE.Matrix4()),r=Math.PI/180;
+function pivot(p,a,t=[0,0,0]){return new THREE.Matrix4().makeTranslation(...p).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...a,'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])).premultiply(new THREE.Matrix4().makeTranslation(...t));}
+function setPose(b){bones[0].identity();bones[1].copy(pivot(pv.chest,[b*.28*r,0,0],[0,b*.0055,b*.0015]));bones[2].copy(bones[1]).multiply(pivot(pv.neck,[-.22*b*.3*r,0,0]));bones[3].copy(bones[2]).multiply(pivot(pv.head,[-.22*b*.7*r,0,0]));}
+function deform(p,w,b){const q=shape(p,w,b),v=[0,0,0];for(let i=0;i<4;i++)if(w[i]){const a=bones[i].elements,k=w[i]/255;v[0]+=(a[0]*q[0]+a[4]*q[1]+a[8]*q[2]+a[12])*k;v[1]+=(a[1]*q[0]+a[5]*q[1]+a[9]*q[2]+a[13])*k;v[2]+=(a[2]*q[0]+a[6]*q[1]+a[10]*q[2]+a[14])*k;}return v;}
+const results={sourceAssetsByteIdentical:true,styles:{}};
+for(const id of ['bun','bob','long','bangs']){
+ const v=id==='bun'?null:styles.variants[id],w=read(id==='bun'?motion.base.vertexWeights:motion.variants[id].vertexWeights),pw=read(id==='bun'?motion.base.particleWeights:motion.variants[id].particleWeights);
+ const pos=id==='bun'?read(m.positions):Buffer.concat([read(m.positions).subarray(0,styles.counts.positions),read(v.mesh.positions)]),k=id==='bun'?read(m.materials):Buffer.concat([read(m.materials).subarray(0,styles.counts.materials),read(v.mesh.materials)]),points=read(id==='bun'?j('particles.js'):v.particles);
+ const xyz=i=>[0,1,2].map(j=>base.qlo[j]+pos.readUInt16LE(i*6+j*2)/65535*(base.qhi[j]-base.qlo[j]));
+ const s={vertices:k.length,particles:84000,neutralError:0,footDisplacement:0,pelvisKneeDisplacement:0,particleFootDisplacement:0,chestFrontAdvance:0,chestBackRetreat:0,chestSideExpansion:0,abdomenFrontAdvance:0,garmentFrontAdvance:0,shoulderLift:0};
+ for(const b of [0,1]){setPose(b);for(let i=0;i<k.length;i++){const p=xyz(i),q=deform(p,w.subarray(i*4,i*4+4),b),d=Math.hypot(...p.map((x,j)=>q[j]-x));if(!Number.isFinite(d))throw Error('NaN');if(b===0)s.neutralError=Math.max(s.neutralError,d);if(p[1]<.12)s.footDisplacement=Math.max(s.footDisplacement,d);if(p[1]<.65||(p[1]<.90&&Math.abs(p[0])<.14))s.pelvisKneeDisplacement=Math.max(s.pelvisKneeDisplacement,d);if(k[i]<2&&p[1]>1.13&&p[1]<1.31&&Math.abs(p[0])<.15){if(p[2]>.04)s.chestFrontAdvance=Math.max(s.chestFrontAdvance,q[2]-p[2]);if(p[2]<-.04)s.chestBackRetreat=Math.max(s.chestBackRetreat,p[2]-q[2]);s.chestSideExpansion=Math.max(s.chestSideExpansion,Math.abs(q[0])-Math.abs(p[0]));if(k[i]===1&&p[2]>.04)s.garmentFrontAdvance=Math.max(s.garmentFrontAdvance,q[2]-p[2]);}if(k[i]===0&&p[1]>.98&&p[1]<1.12&&Math.abs(p[0])<.10&&p[2]>.04)s.abdomenFrontAdvance=Math.max(s.abdomenFrontAdvance,q[2]-p[2]);if(k[i]===0&&p[1]>1.31&&p[1]<1.38&&Math.abs(p[0])>.14)s.shoulderLift=Math.max(s.shoulderLift,q[1]-p[1]);}
+ for(let i=0;i<84000;i++){let p=[points.readFloatLE(i*32),points.readFloatLE(i*32+4),points.readFloatLE(i*32+8)];if(p[1]<.12){const q=deform(p,pw.subarray(i*4,i*4+4),b);s.particleFootDisplacement=Math.max(s.particleFootDisplacement,Math.hypot(...p.map((x,j)=>q[j]-x)));}}
+ }
+ if(s.neutralError>1e-12||s.footDisplacement>1e-12||s.pelvisKneeDisplacement>1e-12||s.particleFootDisplacement>1e-9||s.chestFrontAdvance<.012||s.garmentFrontAdvance<.012)throw Error('breath validation '+id+JSON.stringify(s));results.styles[id]=s;console.log('PASS',id,s);
+}
+fs.writeFileSync('breathing-numeric-qa.json',JSON.stringify(results,null,2));

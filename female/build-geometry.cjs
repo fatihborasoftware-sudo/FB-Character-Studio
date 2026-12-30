@@ -1,7 +1,7 @@
 // F003: actual MakeHuman CC0 adult anatomical topology and source weights.
 // Custom offline morph/pose/garment fitter; no MakeHuman program code imported.
 const fs=require('fs'),path=require('path'),src=f=>path.join('source',f),read=f=>fs.readFileSync(src(f),'utf8');
-const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),avg=a=>mul(a.reduce(add,[0,0,0]),1/a.length),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),avg=a=>mul(a.reduce(add,Array(a[0].length).fill(0)),1/a.length),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function obj(f){let verts=[],uvs=[],faces=[],group='body';for(let l of read(f).split(/\r?\n/)){const q=l.trim().split(/\s+/);if(q[0]==='v')verts.push(q.slice(1,4).map(Number));if(q[0]==='vt')uvs.push(q.slice(1,3).map(Number));if(q[0]==='g')group=q[1];if(q[0]==='f')faces.push({g:group,ids:q.slice(1).map(a=>parseInt(a.split('/')[0])-1),uv:q.slice(1).map(a=>parseInt(a.split('/')[1])-1)});}return{verts,uvs,faces};}
 let base=obj('base.obj'),V=base.verts.map(a=>[...a]);const groups={};for(let f of base.faces)(groups[f.g]??=[]).push(f.ids);
 for(let file of ['caucasian-female-young.target','universal-female-young-averagemuscle-averageweight.target'])for(let l of read(file).split(/\r?\n/)){if(!/^\d/.test(l))continue;let [i,x,y,z]=l.trim().split(/\s+/).map(Number);V[i]=add(V[i],[x,y,z]);}
@@ -13,6 +13,13 @@ const rx=(v,a)=>[v[0],Math.cos(a)*v[1]-Math.sin(a)*v[2],Math.sin(a)*v[1]+Math.co
 const ry=(v,a)=>[Math.cos(a)*v[0]+Math.sin(a)*v[2],v[1],-Math.sin(a)*v[0]+Math.cos(a)*v[2]];
 const rot=(p,center,fn,a)=>add(center,fn(sub(p,center),a));
 const desc=(name,parent)=>{let q=name;while(q){if(q===parent)return true;q=sk.bones[q]?.parent;}return false;};
+// F006 limited actual source-weighted hierarchy on the approved posed rest mesh.
+// Root remains static. Aggregate official head/neck/spine01 descendants to a
+// four-joint proof; all lower-body and lower-spine influences remain root.
+const normalizeW=w=>{const a=w.map(x=>Math.max(0,Number.isFinite(x)?x:0)),n=a.reduce((s,x)=>s+x,0);return n?a.map(x=>x/n):[1,0,0,0];};
+const sourceW=Array.from({length:V.length},()=>[0,0,0,0]);
+for(const [b,arr] of Object.entries(weights)){const i=desc(b,'head')?3:desc(b,'neck01')?2:desc(b,'spine01')?1:0;for(const [vi,w] of arr)sourceW[vi][i]+=w;}
+for(let i=0;i<sourceW.length;i++)sourceW[i]=normalizeW(sourceW[i]);
 const cat={};for(const b of Object.keys(weights)){
  let k='body';for(const s of ['L','R']){
   if(desc(b,'lowerarm01.'+s))k='fore'+s;
@@ -59,7 +66,8 @@ function fit(f){
  }
  let o=obj(objName);if(map.length!==o.verts.length)throw Error('Asset map size '+f+' '+map.length+'/'+o.verts.length);
  let fitted=map.map(m=>{let v=[0,0,0];for(let k=0;k<m.i.length;k++)v=add(v,mul(posed[m.i[k]],m.w[k]));return add(v,m.d.map((x,i)=>x*sc[i]));});
- return{v:fitted,f:o.faces.map(x=>x.ids),uvs:o.uvs,uvFaces:o.faces.map(x=>x.uv),name:f};
+ const w=map.map(m=>normalizeW(m.i.reduce((a,i,k)=>add(a,mul(sourceW[i],m.w[k])),[0,0,0,0])));
+ return{v:fitted,f:o.faces.map(x=>x.ids),uvs:o.uvs,uvFaces:o.faces.map(x=>x.uv),name:f,w};
 }
 const topGar=fit('wolgade_female_top_01.mhclo'),briefGar=fit('wolgade_female_panties_01.mhclo'),eyes=fit('low-poly.mhclo');
 // Fit the underwear surface outward only; never alter the approved body or eyes.
@@ -118,9 +126,17 @@ if(!hair){
  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){let k=(i+1)%nc;ff.push([j*nc+i,j*nc+k,(j+1)*nc+k,(j+1)*nc+i]);}
  components.push({name:'bun',kind:3,o:{v:vv,f:ff,hide:[]}});
 }
+// Same approved subdivision for positions; parallel interpolation of source
+// weights over identical topology. Garments inherit official proxy-map weights.
+const wParts={
+ human:subd(compact(sourceW,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))))).v,
+ top:subd(compact(topGar.w,topGar.f)).v,
+ briefs:subd(compact(briefGar.w,briefGar.f)).v
+};
+const skin=[];
 const pos=[],idx=[],ks=[],uvs=[],parts=[];
 for(const {name,kind,o}of components){
- const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);}
+ const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);const w=kind===2||kind===3?[0,0,0,1]:normalizeW(wParts[name][j]);skin.push(...w);}
  let cnt=0;for(let j=0;j<o.f.length;j++){if(o.hide?.[j])continue;let f=o.f[j];for(let k=1;k<f.length-1;k++){idx.push(off+f[0],off+f[k],off+f[k+1]);cnt++;}}
  parts.push({name,kind,vertices:o.v.length,triangles:cnt});
 }
@@ -133,11 +149,22 @@ for(let i=0;i<pos.length;i++){let c=i%3;QP[i]=Math.round(clamp((pos[i]-qlo[c])/(
 const pack=a=>Buffer.from(a.buffer).toString('base64');const data={positions:pack(QP),normals:pack(QN),indices:pack(QI),materials:pack(MK),uvs:pack(UV),qlo,qhi,vertices:pos.length/3,triangles:idx.length/3};
 fs.writeFileSync('review-mesh.js','const REVIEW_MESH = '+JSON.stringify(data)+';\n');
 let seed=0x46454d33;const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const N=84000,points=new Float32Array(N*8),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
+const N=84000,points=new Float32Array(N*8),pskin=new Float32Array(N*4),alpha=hairFile==='o4saken_long01.mhclo'?fs.readFileSync('hair-alpha.bin'):null;
 for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(lo+hi)>>>1;if(areas[m]<r)lo=m+1;else hi=m;}let k=lo*3,a=idx[k],b=idx[k+1],c=idx[k+2];let u=Math.sqrt(rng()),v=rng()*u,w=u-v;
  if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));const coverage=clamp((alpha[py*1024+px]/255-.23)/.17,0,1);if(rng()>coverage){j--;continue;}}
- let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0; }
+ let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0;
+ const ws=normalizeW([0,1,2,3].map(q=>skin[a*4+q]*(1-u)+skin[b*4+q]*v+skin[c*4+q]*w));for(let q=0;q<4;q++)pskin[j*4+q]=ws[q];
+ }
 fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
+function quantWeights(w){const out=new Uint8Array(w.length);for(let i=0;i<w.length;i+=4){const a=normalizeW(Array.from(w.slice(i,i+4))),q=a.map(x=>Math.floor(x*255)),order=a.map((x,j)=>[x*255-q[j],j]).sort((x,y)=>y[0]-x[0]);let miss=255-q.reduce((t,x)=>t+x,0);for(let k=0;k<miss;k++)q[order[k][1]]++;out.set(q,i);}return out;}
+const skv=quantWeights(skin),skp=quantWeights(pskin);
+const piv=v=>[v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale];
+const joints={chest:piv(joint('spine01____head')),neck:piv(joint('neck01____head')),head:piv(joint('head____head'))};
+const actual={vertexWeights:pack(skv),particleWeights:pack(skp),joints,vertices:pos.length/3,particles:N};
+let footVertices=0,lowerNonRoot=0,movingVertices=0;
+for(let i=0;i<skv.length;i+=4){if(skv[i]+skv[i+1]+skv[i+2]+skv[i+3]!==255)throw Error('non-normalized vertex');if(skv[i]<255)movingVertices++;if(pos[i/4*3+1]<.12){footVertices++;if(skv[i]!==255)lowerNonRoot++;}}
+if(lowerNonRoot)throw Error('Moving sole vertices');
+fs.writeFileSync('rig-data.json',JSON.stringify(actual));fs.writeFileSync('rig-qa.json',JSON.stringify({vertices:actual.vertices,particles:N,movingVertices,footVertices,lowerNonRoot,joints,normalized:true,source:'MakeHuman official aggregate source weights; garment barycentric mapping, bound after posed neutral mesh; hair/eyes rigid head'},null,2));
 const fmt=v=>[v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale];
 const landmarks={head:fmt(joint('head____head')),neck:fmt(joint('neck01____head')),chest:fmt(joint('spine01____head')),waist:fmt(joint('spine03____head')),pelvis:fmt(joint('pelvis.L____head'))};
 // If source skeleton naming varies, use exact known joint helper centers instead.

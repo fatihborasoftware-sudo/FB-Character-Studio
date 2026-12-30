@@ -1,0 +1,61 @@
+{
+  "sourceAssetsByteIdentical": true,
+  "styles": {
+    "bun": {
+      "vertices": 64640,
+      "particles": 84000,
+      "neutralError": 2.238801616996866e-16,
+      "footDisplacement": 0,
+      "pelvisKneeDisplacement": 0,
+      "particleFootDisplacement": 0,
+      "chestFrontAdvance": 0.024866720601032344,
+      "chestBackRetreat": 0.007429149810370295,
+      "chestSideExpansion": 0.008939983021095416,
+      "abdomenFrontAdvance": 0.01252939101452738,
+      "garmentFrontAdvance": 0.024866720601032344,
+      "shoulderLift": 0.007504772019569561
+    },
+    "bob": {
+      "vertices": 63015,
+      "particles": 84000,
+      "neutralError": 2.238801616996866e-16,
+      "footDisplacement": 0,
+      "pelvisKneeDisplacement": 0,
+      "particleFootDisplacement": 0,
+      "chestFrontAdvance": 0.024866720601032344,
+      "chestBackRetreat": 0.007429149810370295,
+      "chestSideExpansion": 0.008939983021095416,
+      "abdomenFrontAdvance": 0.01252939101452738,
+      "garmentFrontAdvance": 0.024866720601032344,
+      "shoulderLift": 0.007504772019569561
+    },
+    "long": {
+      "vertices": 76538,
+      "particles": 84000,
+      "neutralError": 2.238801616996866e-16,
+      "footDisplacement": 0,
+      "pelvisKneeDisplacement": 0,
+      "particleFootDisplacement": 0,
+      "chestFrontAdvance": 0.024866720601032344,
+      "chestBackRetreat": 0.007429149810370295,
+      "chestSideExpansion": 0.008939983021095416,
+      "abdomenFrontAdvance": 0.01252939101452738,
+      "garmentFrontAdvance": 0.024866720601032344,
+      "shoulderLift": 0.007504772019569561
+    },
+    "bangs": {
+      "vertices": 64175,
+      "particles": 84000,
+      "neutralError": 2.238801616996866e-16,
+      "footDisplacement": 0,
+      "pelvisKneeDisplacement": 0,
+      "particleFootDisplacement": 0,
+      "chestFrontAdvance": 0.024866720601032344,
+      "chestBackRetreat": 0.007429149810370295,
+      "chestSideExpansion": 0.008939983021095416,
+      "abdomenFrontAdvance": 0.01252939101452738,
+      "garmentFrontAdvance": 0.024866720601032344,
+      "shoulderLift": 0.007504772019569561
+    }
+  }
+}

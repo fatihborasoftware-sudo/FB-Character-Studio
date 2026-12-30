@@ -10,3 +10,7 @@ Female F003-public: MakeHuman Community [official source](https://github.com/mak
 - Exact hashes retained in SHA256SUMS.txt. Khoa license and source unchanged. No private reference files, private paths, or ambiguous hairstyle sources distributed.
 
 F005 hair-only additions: 04saken's o4saken_long01_nrm.png from the same official pack and original material metadata; copied with original attribution and CC BY 4.0, resized normal derivative hair-long-normal.png, embedded hair-texture.js and female/index.html. Modified long-hair vertices near crown/fringe; dithered alpha cutout and matching probabilistic particle sampling. Original code remains MIT. No ambiguous or new third-party hairstyle introduced.
+
+F006 motion proof uses the already-included MakeHuman CC0 official adult default.mhskel and default_weights.mhw, aggregated into root/chest/neck/head influences on the baked approved neutral mesh. Original GPU skinning, animation, QA and source-derived weight processing code MIT; source and existing hair asset licenses/attribution unchanged. No new third-party assets or MakeHuman application code imported.
+
+F007 adds original MIT code for localized 3D breathing displacement, morph normals, controls and verification. Existing MakeHuman CC0 weights, adult anatomy/garments, CC BY 4.0 hair and prior attribution unchanged. No new external asset.
