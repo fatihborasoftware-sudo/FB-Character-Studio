@@ -1,0 +1,34 @@
+{
+  "originalAssetsIdentical": true,
+  "fingerJoints": 30,
+  "movedHandVertices": 13606,
+  "maxDisplacementMeters": 0.026112530191461723,
+  "nonSkinRows": 0,
+  "neutralThighClearance": {
+    "originalMinMeters": 0.005857759534229456,
+    "relaxedMinMeters": 0.0058425056115741225,
+    "originalNegativeVertices": 0,
+    "relaxedNegativeVertices": 0,
+    "originalTested": 12326,
+    "relaxedTested": 13210
+  },
+  "worst": [],
+  "styles": {
+    "bun": {
+      "movingParticles": 4182,
+      "maxDisplacementMeters": 0.025985855594919324
+    },
+    "bob": {
+      "movingParticles": 4117,
+      "maxDisplacementMeters": 0.025845328900983247
+    },
+    "long": {
+      "movingParticles": 1378,
+      "maxDisplacementMeters": 0.025633491334580233
+    },
+    "bangs": {
+      "movingParticles": 4056,
+      "maxDisplacementMeters": 0.025755156648717945
+    }
+  }
+}

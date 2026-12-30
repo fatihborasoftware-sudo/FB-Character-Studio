@@ -111,6 +111,23 @@ for(const [name,unitName]of lidUnits){const c=chan[name],frame=frames[faceUnits.
  lidMeta.push({name,unitName,angle,sourceVertexCount:weights[name].length,pivot:pivot.map((x,i)=>i===0?x*scale:i===1?(x-floor)*scale:(x-.25)*scale)});
  for(const [i,w]of weights[name]){const d=sub(rot(posed[i],pivot,rx,rad(angle)),posed[i]);lidD[i]=add(lidD[i],mul(d,w/(totalW[i]||1)));}
 }
+/* F013: articulated relaxed finger pose, using native rest MCP/PIP/DIP pivots.
+   Original mesh and rig remain unchanged; this is a reversible source-weighted
+   rest-space hand pose, subsequently carried by existing arm skin transforms. */
+const rod=(p,c,axis,a)=>{const v=sub(p,c),co=Math.cos(a),si=Math.sin(a);return add(c,add(add(mul(v,co),mul(cross(axis,v),si)),mul(axis,dot(axis,v)*(1-co))));};
+const handD=V.map(()=>[0,0,0]),handMeta=[],fingerMats={};
+const curl=[[6,8,5],[8,13,7],[11,16,9],[13,19,11],[16,23,13]];
+for(const side of ['L','R']){
+ const j=n=>joint(n+'.'+side+'____head'),wrist=joint('wrist.'+side+'____tail'),mid=j('finger3-1'),idx=j('finger2-1'),little=j('finger5-1'),along=unit(sub(mid,wrist)),across=unit(sub(idx,little)),normal=mul(unit(cross(along,across)),side==='L'?1:-1);
+ for(let n=1;n<=5;n++)for(let k=1;k<=3;k++){const name='finger'+n+'-'+k+'.'+side,bone=sk.bones[name],pivot=joint(bone.head),tail=joint(bone.tail),dir=unit(sub(tail,pivot));let target=n===1?unit(add(mul(normal,.65),mul(unit(sub(mid,pivot)),.35))):normal;const axis=unit(cross(dir,target)),angle=curl[n-1][k-1];fingerMats[name]={pivot,axis,angle:rad(angle)};handMeta.push({name,angle,axis,pivot:pivot.map((x,i)=>i===0?x*scale:i===1?(x-floor)*scale:(x-.25)*scale)});}
+}
+for(const [name,arr]of Object.entries(weights)){if(!fingerMats[name])continue;for(const [i,w]of arr){let q=V[i],b=name;while(fingerMats[b]){const a=fingerMats[b];q=rod(q,a.pivot,a.axis,a.angle);b=sk.bones[b]?.parent;}const d=sub(transform(q,cat[name]),transform(V[i],cat[name]));handD[i]=add(handD[i],mul(d,w/(totalW[i]||1)));}}
+// Gentle wrist abduction around the posed source wrist avoids a curled finger
+// silhouette intersecting the thigh. Blend via official wrist descendants.
+for(const side of ['L','R']){const sign=side==='L'?1:-1,wp=transform(joint('wrist.'+side+'____head'),'fore'+side),hw=Array(V.length).fill(0);for(const [b,arr]of Object.entries(weights))if(desc(b,'wrist.'+side))for(const[i,w]of arr)hw[i]+=w/(totalW[i]||1);
+ for(let i=0;i<V.length;i++)if(hw[i]>0){const r=add(posed[i],handD[i]),q=rot(r,wp,rz,rad(sign*11));handD[i]=add(handD[i],mul(sub(q,r),clamp(hw[i],0,1)));}
+}
+const handBody=subd(compact(handD,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))))).v;
 const blinkBody=subd(compact(lidD,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))))).v;
 const srcBody=compact(posed,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))));
 const components=[
@@ -161,9 +178,9 @@ const wParts={
 };
 const walkParts={human:subd(compact(sourceWalk,bodyFaces,bodyFaces.map(f=>f.some(i=>masked.has(i))))).v,top:subd(compact(topGar.walkW,topGar.f)).v,briefs:subd(compact(briefGar.walkW,briefGar.f)).v};
 const skin=[],walk=[];
-const pos=[],idx=[],ks=[],uvs=[],parts=[],blinkDelta=[];
+const pos=[],idx=[],ks=[],uvs=[],parts=[],blinkDelta=[],handDelta=[];
 for(const {name,kind,o}of components){
- const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);blinkDelta.push(...(kind===0?mul(blinkBody[j],scale):[0,0,0]));const w=kind===2||kind===3?[0,0,0,1]:normalizeW(wParts[name][j]);skin.push(...w);walk.push(...(kind===2||kind===3?rigidHead():normalizeWalk(walkParts[name][j])));}
+ const off=pos.length/3;for(let j=0;j<o.v.length;j++){const v=o.v[j];uvs.push(...(o.uv?.[j]||[0,0]));pos.push(v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale);ks.push(kind);blinkDelta.push(...(kind===0?mul(blinkBody[j],scale):[0,0,0]));handDelta.push(...(kind===0?mul(handBody[j],scale):[0,0,0]));const w=kind===2||kind===3?[0,0,0,1]:normalizeW(wParts[name][j]);skin.push(...w);walk.push(...(kind===2||kind===3?rigidHead():normalizeWalk(walkParts[name][j])));}
  let cnt=0;for(let j=0;j<o.f.length;j++){if(o.hide?.[j])continue;let f=o.f[j];for(let k=1;k<f.length-1;k++){idx.push(off+f[0],off+f[k],off+f[k+1]);cnt++;}}
  parts.push({name,kind,vertices:o.v.length,triangles:cnt});
 }
@@ -173,6 +190,8 @@ let norms=normalAcc.flatMap(unit);
 const closedPos=pos.map((x,i)=>x+blinkDelta[i]),closedAt=i=>closedPos.slice(i*3,i*3+3),closedNormalAcc=Array.from({length:pos.length/3},()=>[0,0,0]);
 for(let t=0;t<idx.length;t+=3){let a=idx[t],b=idx[t+1],c=idx[t+2],n=cross(sub(closedAt(b),closedAt(a)),sub(closedAt(c),closedAt(a)));for(let i of [a,b,c])closedNormalAcc[i]=add(closedNormalAcc[i],n);}
 const blinkNormal=closedNormalAcc.flatMap(unit).map((n,i)=>n-norms[i]),pd=[],pn=[];
+const handPos=pos.map((x,i)=>x+handDelta[i]),handAt=i=>handPos.slice(i*3,i*3+3),handNormalAcc=Array.from({length:pos.length/3},()=>[0,0,0]);for(let t=0;t<idx.length;t+=3){let a=idx[t],b=idx[t+1],c=idx[t+2],n=cross(sub(handAt(b),handAt(a)),sub(handAt(c),handAt(a)));for(let i of [a,b,c])handNormalAcc[i]=add(handNormalAcc[i],n);}
+const handNormal=handNormalAcc.flatMap(unit).map((n,i)=>n-norms[i]),hd=[],hn=[];
 const qlo=[-.50,-.025,-.25],qhi=[.50,1.95,.40];
 const QP=new Uint16Array(pos.length),QN=new Int8Array(norms.length),QI=new Uint32Array(idx),MK=new Uint8Array(ks),UV=new Uint16Array(uvs.map(u=>Math.round(clamp(u,0,1)*65535)));
 for(let i=0;i<pos.length;i++){let c=i%3;QP[i]=Math.round(clamp((pos[i]-qlo[c])/(qhi[c]-qlo[c]),0,1)*65535);QN[i]=Math.round(clamp(norms[i],-1,1)*127);}
@@ -184,11 +203,13 @@ for(let j=0;j<N;j++){let r=rng()*sum,lo=0,hi=areas.length-1;while(lo<hi){let m=(
  if(alpha&&ks[a]===3){const tx=uvs[a*2]*(1-u)+uvs[b*2]*v+uvs[c*2]*w,ty=uvs[a*2+1]*(1-u)+uvs[b*2+1]*v+uvs[c*2+1]*w,px=Math.max(0,Math.min(1023,Math.floor(tx*1024))),py=Math.max(0,Math.min(1023,Math.floor((1-ty)*1024)));const coverage=clamp((alpha[py*1024+px]/255-.23)/.17,0,1);if(rng()>coverage){j--;continue;}}
  let p=add(add(mul(at(a),1-u),mul(at(b),v)),mul(at(c),w));let n=unit(add(add(mul(norms.slice(a*3,a*3+3),1-u),mul(norms.slice(b*3,b*3+3),v)),mul(norms.slice(c*3,c*3+3),w)));let d=(rng()-.65)*.003;for(let z=0;z<3;z++){points[j*8+z]=p[z]+n[z]*d;points[j*8+z+3]=n[z];}points[j*8+6]=rng();points[j*8+7]=rng()<.18?1:0;
  const delta=add(add(mul(blinkDelta.slice(a*3,a*3+3),1-u),mul(blinkDelta.slice(b*3,b*3+3),v)),mul(blinkDelta.slice(c*3,c*3+3),w));const nd=add(add(mul(blinkNormal.slice(a*3,a*3+3),1-u),mul(blinkNormal.slice(b*3,b*3+3),v)),mul(blinkNormal.slice(c*3,c*3+3),w));pd.push(...delta);pn.push(...nd);
+ const hdelta=add(add(mul(handDelta.slice(a*3,a*3+3),1-u),mul(handDelta.slice(b*3,b*3+3),v)),mul(handDelta.slice(c*3,c*3+3),w)),hnd=add(add(mul(handNormal.slice(a*3,a*3+3),1-u),mul(handNormal.slice(b*3,b*3+3),v)),mul(handNormal.slice(c*3,c*3+3),w));hd.push(...hdelta);hn.push(...hnd);
  const ws=normalizeW([0,1,2,3].map(q=>skin[a*4+q]*(1-u)+skin[b*4+q]*v+skin[c*4+q]*w));for(let q=0;q<4;q++)pskin[j*4+q]=ws[q];const ww=normalizeWalk(Array.from({length:16},(_,q)=>walk[a*16+q]*(1-u)+walk[b*16+q]*v+walk[c*16+q]*w));for(let q=0;q<16;q++)pwalk[j*16+q]=ww[q];
  }
 fs.writeFileSync('particles.js','const FEMALE_PARTICLES = '+JSON.stringify(pack(points))+';\n');
 function sparse(d,n){let rows=[];for(let i=0;i<d.length/3;i++){const v=d.slice(i*3,i*3+3),q=n.slice(i*3,i*3+3);if(Math.max(...v.map(Math.abs),...q.map(Math.abs))>1e-7)rows.push([i,...v.map(x=>Math.round(x*1e6)),...q.map(x=>Math.round(x*1e5))]);}return rows;}
 fs.writeFileSync('blink-rig-data.json',JSON.stringify({source:lidMeta,vertices:pos.length/3,particles:N,vertexRows:sparse(blinkDelta,blinkNormal),particleRows:sparse(pd,pn)}));
+fs.writeFileSync('hand-rig-data.json',JSON.stringify({source:handMeta,vertices:pos.length/3,particles:N,vertexRows:sparse(handDelta,handNormal),particleRows:sparse(hd,hn)}));
 function quantWeights(w){const out=new Uint8Array(w.length);for(let i=0;i<w.length;i+=4){const a=normalizeW(Array.from(w.slice(i,i+4))),q=a.map(x=>Math.floor(x*255)),order=a.map((x,j)=>[x*255-q[j],j]).sort((x,y)=>y[0]-x[0]);let miss=255-q.reduce((t,x)=>t+x,0);for(let k=0;k<miss;k++)q[order[k][1]]++;out.set(q,i);}return out;}
 const skv=quantWeights(skin),skp=quantWeights(pskin);
 const piv=v=>[v[0]*scale,(v[1]-floor)*scale,(v[2]-.25)*scale];

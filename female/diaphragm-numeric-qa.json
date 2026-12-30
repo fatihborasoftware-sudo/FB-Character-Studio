@@ -1,0 +1,117 @@
+{
+  "priorAssetsIdentical": true,
+  "styles": {
+    "bun": {
+      "original": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.00005058122595852366,
+        "topBustAdvance": 0.000046281066527903425,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.01571783960556486,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.238801616996866e-16
+      },
+      "fuller": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.000050586307874578296,
+        "topBustAdvance": 0.000046287426740149185,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.01571783960556486,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.242025235105681e-16
+      }
+    },
+    "bob": {
+      "original": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.00005058122595852366,
+        "topBustAdvance": 0.000046281066527903425,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.015717824359168575,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.238801616996866e-16
+      },
+      "fuller": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.000050586307874578296,
+        "topBustAdvance": 0.000046287426740149185,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.015717824359168575,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.242025235105681e-16
+      }
+    },
+    "long": {
+      "original": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.00005058122595852366,
+        "topBustAdvance": 0.000046281066527903425,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.01571782235705481,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.238801616996866e-16
+      },
+      "fuller": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.000050586307874578296,
+        "topBustAdvance": 0.000046287426740149185,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.01571782235705481,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.242025235105681e-16
+      }
+    },
+    "bangs": {
+      "original": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.00005058122595852366,
+        "topBustAdvance": 0.000046281066527903425,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.015717841205482225,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.238801616996866e-16
+      },
+      "fuller": {
+        "abdomenAdvance": 0.01571732489007116,
+        "lowerRibAdvance": 0.010844479318146139,
+        "bustShapeAdvance": 0,
+        "bustTotalForward": 0.000050586307874578296,
+        "topBustAdvance": 0.000046287426740149185,
+        "shoulderLift": 0.003676844771511867,
+        "footDisplacement": 0,
+        "particleAbdomenAdvance": 0.015717841205482225,
+        "particleFootDisplacement": 0,
+        "outsideMeshMorph": 0,
+        "neutralError": 2.242025235105681e-16
+      }
+    }
+  }
+}

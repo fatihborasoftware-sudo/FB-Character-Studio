@@ -1,0 +1,9 @@
+# Render layers — one shared model, every format
+User rule: whenever the character is updated, update all supported formats. Shared geometry, skin weights, finger/eyelid/body-fit and breathing deltas, hairstyle and motion state are authoritative. Visual layers only control material/lighting/presentation. Use one active renderer, no independent duplicate characters or rigs.
+- Level 1: Construction / anatomy rig (actual shared geometry, visible joint guides).
+- Level 2: Graphite study (approved warm-paper shading; default).
+- Level 3: Color study (separate visual style; integrated F017).
+- Level 4: Realistic render studio (separate realistic material/lighting; integrated F017).
+- Level 5: Hologram (shared sampled particles and same deformation, explicitly limited fine detail).
+A new visual style must not alter approved older layer output. Motion/anatomy updates must propagate to all; test selected hair, Original body fit, relaxed hands, blink safety, breathing, gait, stairs when available, front/side/reset and each layer. Record exact version, manifest and test results. If a layer isn't integrated or tested, label it pending; never claim all modes verified. Preserve previous stages, no public push before approval.
+F016 adds true stair geometry and ascent state. All current construction/graphite/hologram share fixed stairs and exact pose. F017 integrates Color Study and Realistic Studio using the same stair groups and shared animation state. Vertical framing is computed from canonical three-column aspect even in single viewport; only horizontal projection expands. See RENDER-LAYERS-WORKFLOW.md.

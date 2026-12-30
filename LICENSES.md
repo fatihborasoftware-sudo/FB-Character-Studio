@@ -22,3 +22,13 @@ F009 adds no new upstream assets. The separate toe-chain aggregates and foot piv
 F010 optional rest-space fitting variation is original MIT code; no added third-party assets. Existing CC0 and CC BY 4.0 attribution remains unchanged.
 
 F011 includes MakeHuman official face pose-unit data authored by Data Collection AB, Joel Palmius, Jonas Hauquier (2020), license CC0 in the source JSON and bundled assets license. Source: https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/poseunits (face-poseunits.json and face-poseunits.bvh); source SHA256 recorded in female/SOURCE-SHA256.txt. These are graphical pose assets only, not MakeHuman AGPL application code. Original parsing, weighted deformation, timing and verification code is MIT.
+
+F013 derives hand-pose deltas from existing official MakeHuman CC0 skeleton and weights; no new source assets. Original hand posing code MIT.
+
+F014 modifies original MIT breathing-mask and upper-body motion code only; no new external assets.
+
+F015 smooth motion refinement modifies original MIT gait code only; no new external assets.
+
+F016 stair engine, physical box treads and contact verifier are original MIT code, reusing existing CC0 source rig data. No new third-party assets.
+
+F017 adds only original MIT UI/material shader code, no new external assets, skin photos or private reference materials. Earlier verified MakeHuman CC0 and credited hair textures and mesh licenses unchanged.

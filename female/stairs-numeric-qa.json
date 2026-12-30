@@ -1,0 +1,64 @@
+{
+  "originalAssetsIdentical": true,
+  "duration": 4.35,
+  "riser": 0.15,
+  "tread": 0.32,
+  "rootTravel": 0.605,
+  "rootRise": 0.2886911532486826,
+  "maxReachError": 0,
+  "minKneeForward": 0.040716966245938895,
+  "stanceMinClearance": 0.0000054410762790127465,
+  "stanceMaxClearance": 0.000005441076279033563,
+  "swingMinClearance": 0.000022551980819185413,
+  "maxStanceAnchorSlip": 0,
+  "minLegClearance": 0.0000054410762790127465,
+  "stageCheckpoints": [
+    {
+      "t": 0,
+      "rootY": -0.0031954223402235406,
+      "rootZ": 0,
+      "L": 0,
+      "R": 0,
+      "LContact": true,
+      "RContact": true
+    },
+    {
+      "t": 1.45,
+      "rootY": -0.01949761153662735,
+      "rootZ": 0.145,
+      "L": 1,
+      "R": 0,
+      "LContact": true,
+      "RContact": true
+    },
+    {
+      "t": 2.9,
+      "rootY": 0.11949969667419462,
+      "rootZ": 0.435,
+      "L": 1,
+      "R": 2,
+      "LContact": true,
+      "RContact": true
+    },
+    {
+      "t": 4.35,
+      "rootY": 0.2854957309084591,
+      "rootZ": 0.605,
+      "L": 2,
+      "R": 2,
+      "LContact": true,
+      "RContact": true
+    }
+  ],
+  "worst": {
+    "t": 0,
+    "side": "L",
+    "i": 39000,
+    "q": [
+      0.06363775082017242,
+      0.0000054410762790127465,
+      -0.008606851300831608
+    ],
+    "contact": true
+  }
+}
